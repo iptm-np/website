@@ -16,6 +16,7 @@ import { useState } from "react";
 import { PortfolioItemDetail } from "./PortfolioItemDetail";
 import { SanitizedHtml } from "../components/ui/sanitized-html";
 import { formatBSDate } from "../../utils/nepaliDate";
+import { PortfolioCard } from "../components/portfolio/PortfolioCard";
 
 export function ProjectDetail() {
   const { slug } = useParams();
@@ -318,32 +319,44 @@ export function ProjectDetail() {
                 <Link
                   key={relatedProject.id}
                   to={`/projects/${relatedProject.slug}`}
+                  className="group h-full"
                 >
-                  <Card className="overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer h-full group">
-                    <div className="relative overflow-hidden">
-                      <img
-                        src={relatedProject.imageUrl}
-                        alt={relatedProject.title}
-                        className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300"
-                      />
-                    </div>
-                    <CardContent className="pt-4">
-                      <span className="px-3 py-1 bg-brand-100 text-brand-600 text-xs rounded-full font-medium capitalize">
+                  <PortfolioCard
+                    imageUrl={relatedProject.imageUrl}
+                    title={relatedProject.title}
+                    badges={
+                      <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-medium capitalize text-brand-600">
                         {relatedProject.projectType}
                       </span>
-                      <h3 className="font-semibold text-lg mt-3 mb-2 group-hover:text-brand-600 transition-colors">
-                        {relatedProject.title}
-                      </h3>
+                    }
+                    description={
                       <SanitizedHtml
                         html={relatedProject.description}
-                        className="text-sm text-gray-600 line-clamp-2 mb-3 [&_p]:mb-1 [&_strong]:font-semibold [&_em]:italic [&_a]:text-brand-600 [&_a]:underline [&_table]:text-xs [&_th]:text-xs [&_td]:text-xs [&_th]:border-gray-200 [&_td]:border-gray-200 [&_th]:px-1 [&_td]:px-1 [&_th]:py-0.5 [&_td]:py-0.5 [&_th]:bg-gray-50 [&_table]:border-collapse"
+                        className="line-clamp-2 [&_p]:mb-1 [&_strong]:font-semibold [&_em]:italic [&_a]:text-brand-600 [&_a]:underline [&_table]:text-xs [&_th]:text-xs [&_td]:text-xs [&_th]:border-gray-200 [&_td]:border-gray-200 [&_th]:px-1 [&_td]:px-1 [&_th]:py-0.5 [&_td]:py-0.5 [&_th]:bg-gray-50 [&_table]:border-collapse"
                       />
-                      <div className="flex items-center text-brand-600 text-sm font-medium group-hover:gap-2 transition-all">
+                    }
+                    metadata={
+                      <>
+                        {relatedProject.location && (
+                          <p className="flex items-start gap-2">
+                            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                            <span>{relatedProject.location}</span>
+                          </p>
+                        )}
+                        {relatedProject.completionDate && (
+                          <p className="flex items-start gap-2">
+                            <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                            <span>{formatBSDate(relatedProject.completionDate)}</span>
+                          </p>
+                        )}
+                      </>
+                    }
+                  >
+                    <div className="flex items-center gap-2 text-brand-600 text-sm font-medium transition-all group-hover:gap-3">
                         <span>View Project</span>
                         <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                      </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </PortfolioCard>
                 </Link>
               ))}
             </div>

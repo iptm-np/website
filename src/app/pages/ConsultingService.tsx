@@ -14,6 +14,7 @@ import { Link } from "react-router";
 import { Card, CardContent } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import { PortfolioFilters as PortfolioFiltersComponent } from "../components/portfolio/PortfolioFilters";
+import { PortfolioCard } from "../components/portfolio/PortfolioCard";
 import { PageHeroBackground } from "../components/PageHeroBackground";
 import { SanitizedHtml } from "../components/ui/sanitized-html";
 import { useContent } from "../contexts/ContentContext";
@@ -244,61 +245,55 @@ export function ConsultingService() {
                       to={`/consulting/${assignment.slug}`}
                       className="group h-full"
                     >
-                      <Card className="h-full cursor-pointer overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-                        <div className="relative overflow-hidden">
-                          {assignment.featuredImage ? (
-                            <img
-                              src={assignment.featuredImage}
-                              alt={assignment.title}
-                              loading="lazy"
-                              className="h-64 w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                            />
-                          ) : (
-                            <div className="h-64 bg-gradient-to-br from-brand-600 via-brand-500 to-slate-800" />
-                          )}
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                          <div className="absolute right-4 top-4">
-                            <span className="rounded-full bg-gray-800 px-3 py-1 text-xs font-semibold capitalize text-white">
+                      <PortfolioCard
+                        imageUrl={
+                          assignment.useSameTrainingImage === true
+                            ? assignment.featuredImage
+                            : assignment.trainingCardImage ||
+                              assignment.featuredImage
+                        }
+                        title={assignment.title}
+                        badges={
+                          <>
+                            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium capitalize text-slate-700">
                               {assignment.status || "completed"}
                             </span>
-                          </div>
-                        </div>
-                        <CardContent className="pt-6">
-                          <div className="mb-3">
                             <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-medium text-brand-600">
                               {assignment.serviceType || "Consulting"}
                             </span>
-                          </div>
-                          <h3 className="mb-2 text-xl font-semibold transition-colors group-hover:text-brand-600">
-                            {assignment.title}
-                          </h3>
-                          {assignment.location && (
-                            <div className="mb-3 flex items-center gap-2 text-sm text-gray-500">
-                              <MapPin className="h-4 w-4" />
-                              <span>{assignment.location}</span>
-                            </div>
-                          )}
+                          </>
+                        }
+                        description={
                           <SanitizedHtml
                             html={assignment.shortDescription}
-                            className="mb-4 line-clamp-3 text-sm text-gray-600 [&_p]:mb-1 [&_strong]:font-semibold [&_em]:italic [&_a]:text-brand-600 [&_a]:underline [&_table]:w-full [&_table]:border-collapse [&_table]:text-xs [&_th]:border-gray-200 [&_td]:border-gray-200 [&_th]:bg-gray-50 [&_th]:px-2 [&_td]:px-2 [&_th]:py-1 [&_td]:py-1"
+                            className="line-clamp-3 [&_p]:mb-1 [&_strong]:font-semibold [&_em]:italic [&_a]:text-brand-600 [&_a]:underline [&_table]:w-full [&_table]:border-collapse [&_table]:text-xs [&_th]:border-gray-200 [&_td]:border-gray-200 [&_th]:bg-gray-50 [&_th]:px-2 [&_td]:px-2 [&_th]:py-1 [&_td]:py-1"
                           />
-                          <div className="mb-4 space-y-1 text-sm text-gray-500">
+                        }
+                        metadata={
+                          <>
+                            {assignment.location && (
+                              <p className="flex items-start gap-2">
+                                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                                <span>{assignment.location}</span>
+                              </p>
+                            )}
                             {clientName && <p>Client: {clientName}</p>}
                             {assignment.fiscalYear && (
-                              <p className="flex items-center gap-2">
-                                <Calendar className="h-4 w-4" />
+                              <p className="flex items-start gap-2">
+                                <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
                                 <span>
                                   Fiscal Year: {assignment.fiscalYear}
                                 </span>
                               </p>
                             )}
-                          </div>
-                          <div className="flex items-center text-sm font-medium text-brand-600 transition-all group-hover:gap-2">
+                          </>
+                        }
+                      >
+                        <div className="flex items-center gap-2 text-sm font-medium text-brand-600 transition-all group-hover:gap-3">
                             <span>View Assignment</span>
                             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                          </div>
-                        </CardContent>
-                      </Card>
+                        </div>
+                      </PortfolioCard>
                     </Link>
                   );
                 })}

@@ -35,6 +35,8 @@ export interface PortfolioItem {
   overview?: string;
   fullDescription?: string;
   featuredImage: string;
+  trainingCardImage?: string;
+  useSameTrainingImage?: boolean;
   galleryImages?: string[];
   sector?: string;
   clientId?: string;
@@ -71,6 +73,8 @@ export const defaultPortfolioFormData: PortfolioItem = {
   shortDescription: '',
   overview: '',
   featuredImage: '',
+  trainingCardImage: '',
+  useSameTrainingImage: false,
   galleryImages: [],
   sector: '',
   clientId: '',

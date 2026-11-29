@@ -27,6 +27,7 @@ import {
   getTrainingStatus,
 } from "../../services/portfolio.service";
 import { SanitizedHtml } from "../components/ui/sanitized-html";
+import { PortfolioCard } from "../components/portfolio/PortfolioCard";
 import { format, isValid, parseISO } from "date-fns";
 const engineering = new URL("../../imports/og-image.webp", import.meta.url)
   .href;
@@ -422,21 +423,22 @@ export function Home() {
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {upcomingTrainingItems.map((training) => (
-                  <Card
+                  <PortfolioCard
                     key={training.id}
-                    className="h-full overflow-hidden border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-lg"
-                  >
-                    <img
-                      src={training.featuredImage || engineering}
-                      alt={training.title}
-                      className="h-52 w-full object-cover"
-                    />
-                    <CardContent className="flex h-full flex-col p-6">
-                      <h3 className="mb-3 text-xl font-semibold text-gray-900">
-                        {training.title}
-                      </h3>
-
-                      <div className="mb-4 space-y-2 text-sm text-gray-600">
+                    imageUrl={
+                      training.useSameTrainingImage === true
+                        ? training.featuredImage
+                        : training.trainingCardImage || training.featuredImage
+                    }
+                    ambientBlur
+                    title={training.title}
+                    badges={
+                      <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
+                        Upcoming Training
+                      </span>
+                    }
+                    metadata={
+                      <>
                         <p className="flex items-start gap-2">
                           <CalendarDays className="mt-0.5 size-4 shrink-0 text-brand-600" />
                           <span>
@@ -459,33 +461,31 @@ export function Home() {
                                   .join(", ") || "Location to be announced"}
                           </span>
                         </p>
-                      </div>
-
+                      </>
+                    }
+                    description={
                       <SanitizedHtml
                         html={training.shortDescription}
-                        className="mb-6 line-clamp-3 text-sm text-gray-600 [&_p]:mb-1 [&_a]:text-brand-600 [&_a]:underline [&_strong]:font-semibold [&_em]:italic"
+                        className="line-clamp-3 [&_p]:mb-1 [&_a]:text-brand-600 [&_a]:underline [&_strong]:font-semibold [&_em]:italic"
                       />
-
-                      <Link
-                        to={`/training/${training.slug}`}
-                        className="mt-auto"
+                    }
+                  >
+                    <Link to={`/training/${training.slug}`}>
+                      <Button className="w-full bg-brand-600 text-white hover:bg-brand-700">
+                        View Details
+                      </Button>
+                    </Link>
+                    {training.registerLink && (
+                      <a
+                        href={training.registerLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-flex w-full items-center justify-center rounded-md border border-brand-600 px-4 py-2 font-semibold text-brand-600 transition-colors hover:bg-brand-50"
                       >
-                        <Button className="w-full bg-brand-600 text-white hover:bg-brand-700">
-                          View Details
-                        </Button>
-                      </Link>
-                      {training.registerLink && (
-                        <a
-                          href={training.registerLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-3 inline-flex w-full items-center justify-center rounded-md border border-brand-600 px-4 py-2 font-semibold text-brand-600 transition-colors hover:bg-brand-50"
-                        >
-                          Register
-                        </a>
-                      )}
-                    </CardContent>
-                  </Card>
+                        Register
+                      </a>
+                    )}
+                  </PortfolioCard>
                 ))}
               </div>
 
@@ -642,34 +642,42 @@ export function Home() {
                           tabIndex={copy === 0 ? undefined : -1}
                           className="group w-[85vw] max-w-sm shrink-0 md:w-[38vw] lg:w-[30vw]"
                         >
-                          <Card className="h-full cursor-pointer overflow-hidden transition-all duration-300 hover:shadow-xl">
-                            <div className="overflow-hidden">
-                              {item.featuredImage ? (
-                                <img
-                                  src={item.featuredImage}
-                                  alt={item.title}
-                                  className="h-48 w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                />
-                              ) : (
-                                <div className="h-48 w-full bg-gradient-to-br from-brand-600 via-brand-500 to-slate-800" />
-                              )}
-                            </div>
-
-                            <CardContent className="pt-6">
-                              <div className="mb-3 inline-block rounded-full bg-brand-100 px-3 py-1 text-xs text-brand-600">
+                          <PortfolioCard
+                            imageUrl={
+                              item.useSameTrainingImage === true
+                                ? item.featuredImage
+                                : item.trainingCardImage || item.featuredImage
+                            }
+                            ambientBlur={item.type === "training"}
+                            title={item.title}
+                            badges={
+                              <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-medium text-brand-600">
                                 {item.sector || portfolioTypeLabels[item.type]}
-                              </div>
-
-                              <h3 className="mb-2 font-semibold transition-colors group-hover:text-brand-600">
-                                {item.title}
-                              </h3>
-
+                              </span>
+                            }
+                            description={
                               <SanitizedHtml
                                 html={item.shortDescription}
-                                className="line-clamp-3 text-sm text-gray-600 [&_p]:mb-1 [&_a]:text-brand-600 [&_a]:underline [&_strong]:font-semibold [&_em]:italic [&_table]:my-1 [&_table]:w-full [&_table]:border-collapse [&_table]:text-xs [&_th]:border-gray-200 [&_th]:bg-gray-50 [&_th]:px-2 [&_th]:py-1 [&_th]:text-xs [&_td]:border-gray-200 [&_td]:px-2 [&_td]:py-1 [&_td]:text-xs"
+                                className="line-clamp-3 [&_p]:mb-1 [&_a]:text-brand-600 [&_a]:underline [&_strong]:font-semibold [&_em]:italic [&_table]:my-1 [&_table]:w-full [&_table]:border-collapse [&_table]:text-xs [&_th]:border-gray-200 [&_th]:bg-gray-50 [&_th]:px-2 [&_th]:py-1 [&_th]:text-xs [&_td]:border-gray-200 [&_td]:px-2 [&_td]:py-1 [&_td]:text-xs"
                               />
-                            </CardContent>
-                          </Card>
+                            }
+                            metadata={
+                              <>
+                                {item.location && (
+                                  <p className="flex items-start gap-2">
+                                    <MapPin className="mt-0.5 size-4 shrink-0 text-brand-600" />
+                                    <span>{item.location}</span>
+                                  </p>
+                                )}
+                                {item.startDate && (
+                                  <p className="flex items-start gap-2">
+                                    <CalendarDays className="mt-0.5 size-4 shrink-0 text-brand-600" />
+                                    <span>{formatTrainingDate(item.startDate)}</span>
+                                  </p>
+                                )}
+                              </>
+                            }
+                          />
                         </Link>
                       ))}
                     </div>

@@ -18,6 +18,7 @@ import { useContent } from "../contexts/ContentContext";
 import { PageHeroBackground } from "../components/PageHeroBackground";
 import { SanitizedHtml } from "../components/ui/sanitized-html";
 import { PortfolioFilters as PortfolioFiltersComponent } from "../components/portfolio/PortfolioFilters";
+import { PortfolioCard } from "../components/portfolio/PortfolioCard";
 import { PortfolioFiltersState, PortfolioStatus } from "../../types/portfolio.types";
 import { formatBSDate } from "../../utils/nepaliDate";
 import {
@@ -123,7 +124,9 @@ export function Training({
           item.venue,
           item.address || item.location,
         ].filter(Boolean) as string[],
-        imageUrl: item.featuredImage,
+        imageUrl: item.useSameTrainingImage === true
+          ? item.featuredImage
+          : item.trainingCardImage || item.featuredImage,
         mode: item.mode === "online" ? "online" as const : "physical" as const,
         platform: item.platform,
         venue: item.venue,
@@ -353,30 +356,12 @@ export function Training({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
               {filteredItems.map((event) => (
                 <div key={event.id} className="h-full">
-                  <Card className="overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 h-full group">
-                    <Link
-                      to={`${eventDetailsPath}/${event.slug}`}
-                      className="flex flex-1 flex-col cursor-pointer"
-                    >
-                    <div className="relative overflow-hidden">
-                      {event.imageUrl ? (
-                        <img
-                          src={event.imageUrl}
-                          alt={event.title}
-                          className="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-300"
-                        />
-                      ) : (
-                        <div className="h-64 bg-gradient-to-br from-brand-600 via-brand-500 to-slate-800" />
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
-                      {/* <div className="absolute top-4 right-4">
-                        <span className="px-3 py-1 text-xs font-semibold rounded-full bg-gray-800 text-white">
-                          {event.type}
-                        </span>
-                      </div> */}
-                    </div>
-                    <CardContent className="pt-6">
-                      <div className="mb-3 flex flex-wrap gap-2">
+                  <PortfolioCard
+                    imageUrl={event.imageUrl}
+                    ambientBlur={!isEventsWorkshopsPage}
+                    title={event.title}
+                    badges={
+                      <>
                         {!isEventsWorkshopsPage && (
                           <span
                             className={`rounded-full px-3 py-1 text-xs font-medium ${
@@ -396,57 +381,70 @@ export function Training({
                           </span>
                         )}
                         <span className="px-3 py-1 bg-brand-100 text-brand-600 text-xs rounded-full font-medium capitalize">
-                          {event.mode ? `${event.mode} training` : event.duration}
+                          {isEventsWorkshopsPage
+                            ? event.type
+                            : event.mode
+                              ? `${event.mode} training`
+                              : event.duration}
                         </span>
                         {event.platform && (
                           <span className="px-3 py-1 bg-slate-100 text-slate-700 text-xs rounded-full font-medium">
                             {event.platform}
                           </span>
                         )}
-                      </div>
-                      <h3 className="font-semibold text-xl mb-2 group-hover:text-brand-600 transition-colors">
-                        {event.title}
-                      </h3>
-                      {event.location && (
-                        <div className="flex items-center gap-2 text-sm text-gray-500 mb-3">
-                          <MapPin className="h-4 w-4" />
-                          <span>{event.location}</span>
-                        </div>
-                      )}
+                      </>
+                    }
+                    description={
                       <SanitizedHtml
                         html={event.description}
-                        className="text-sm text-gray-600 line-clamp-3 mb-4 [&_p]:mb-1 [&_strong]:font-semibold [&_em]:italic [&_a]:text-brand-600 [&_a]:underline [&_table]:text-xs [&_th]:text-xs [&_td]:text-xs [&_th]:border-gray-200 [&_td]:border-gray-200 [&_th]:px-2 [&_td]:px-2 [&_th]:py-1 [&_td]:py-1 [&_th]:bg-gray-50 [&_table]:border-collapse [&_table]:w-full"
+                        className="line-clamp-3 [&_p]:mb-1 [&_strong]:font-semibold [&_em]:italic [&_a]:text-brand-600 [&_a]:underline [&_table]:text-xs [&_th]:text-xs [&_td]:text-xs [&_th]:border-gray-200 [&_td]:border-gray-200 [&_th]:px-2 [&_td]:px-2 [&_th]:py-1 [&_td]:py-1 [&_th]:bg-gray-50 [&_table]:border-collapse [&_table]:w-full"
                       />
-                      <div className="flex items-center gap-2 text-sm text-gray-500 mb-3">
-                        <Calendar className="h-4 w-4" />
-                        <span>
-                          {formatBSDate(event.startDate)} -{" "}
-                          {formatBSDate(event.endDate)}
-                        </span>
-                      </div>
-                      {event.topics.length > 0 && (
-                        <ul className="space-y-2 mb-6">
-                          {event.topics.slice(0, 3).map((topic, index) => (
-                            <li
-                              key={index}
-                              className="flex items-start gap-2 text-sm text-gray-600"
-                            >
-                              <CheckCircle className="h-4 w-4 text-brand-500 mt-0.5 flex-shrink-0" />
-                              <span>{topic}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                      <div className="flex items-center text-brand-600 text-sm font-medium group-hover:gap-2 transition-all">
+                    }
+                    metadata={
+                      <>
+                        {event.location && (
+                          <p className="flex items-start gap-2">
+                            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                            <span>{event.location}</span>
+                          </p>
+                        )}
+                        {(event.startDate || event.endDate) && (
+                          <p className="flex items-start gap-2">
+                            <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                            <span>
+                              {event.startDate
+                                ? formatBSDate(event.startDate)
+                                : "Date to be announced"}
+                              {event.endDate ? ` - ${formatBSDate(event.endDate)}` : ""}
+                            </span>
+                          </p>
+                        )}
+                        {event.topics.length > 0 && (
+                          <ul className="space-y-2">
+                            {event.topics.slice(0, 3).map((topic, index) => (
+                              <li
+                                key={index}
+                                className="flex items-start gap-2 text-sm text-gray-600"
+                              >
+                                <CheckCircle className="h-4 w-4 text-brand-500 mt-0.5 flex-shrink-0" />
+                                <span>{topic}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </>
+                    }
+                  >
+                    <Link
+                      to={`${eventDetailsPath}/${event.slug}`}
+                      className="flex items-center gap-2 text-sm font-medium text-brand-600 transition-all hover:gap-3"
+                    >
                         <span>
                           {isEventsWorkshopsPage ? "View Event" : "View Training"}
                         </span>
-                        <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                      </div>
-                    </CardContent>
-                  </Link>
-                  {event.registerLink && (
-                    <CardContent className="pt-0">
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                    {event.registerLink && (
                       <Button
                         asChild
                         className="w-full bg-brand-600 text-white hover:bg-brand-700"
@@ -459,9 +457,8 @@ export function Training({
                           Register
                         </a>
                       </Button>
-                    </CardContent>
-                  )}
-                  </Card>
+                    )}
+                  </PortfolioCard>
                 </div>
               ))}
             </div>

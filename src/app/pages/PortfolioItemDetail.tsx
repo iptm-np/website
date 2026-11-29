@@ -80,9 +80,9 @@ export function PortfolioItemDetail({
   return (
     <div className="bg-white">
       <section className="relative bg-gradient-to-r from-brand-500 to-brand-700 text-white">
-        {item.featuredImage && (
+        {(item.featuredImage || item.trainingCardImage) && (
           <> <img
-            src={item.featuredImage}
+            src={item.featuredImage || item.trainingCardImage}
             alt={item.title}
             className="absolute inset-0 h-full w-full object-cover "
           />

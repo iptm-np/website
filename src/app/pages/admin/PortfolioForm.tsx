@@ -185,6 +185,10 @@ export function PortfolioForm() {
       setForm({
         ...createEmptyForm(),
         ...existingItem,
+        useSameTrainingImage:
+          existing.useSameTrainingImage ??
+          (!existing.trainingCardImage ||
+            existing.trainingCardImage === existing.featuredImage),
         featuredWork: existing.featuredWork === true,
         mode: existing.mode === "online" ? "online" : "physical",
         address: existing.address || existing.location || "",
@@ -386,6 +390,8 @@ export function PortfolioForm() {
       id: _omitId,
       status,
       displayOnHome: _legacyDisplayOnHome,
+      trainingCardImage: _trainingCardImage,
+      useSameTrainingImage: _useSameTrainingImage,
       ...payload
     } = form;
     const now = new Date().toISOString();
@@ -397,6 +403,10 @@ export function PortfolioForm() {
     return {
       ...payload,
       ...(status && form.type !== "training" ? { status } : {}),
+      trainingCardImage: form.useSameTrainingImage
+        ? form.featuredImage.trim()
+        : form.trainingCardImage?.trim() || "",
+      useSameTrainingImage: form.useSameTrainingImage !== false,
       title: form.title.trim(),
       slug,
       shortDescription: form.shortDescription.trim(),
@@ -429,6 +439,7 @@ export function PortfolioForm() {
     const slug = form.slug.trim();
     const fiscalYear = form.fiscalYear?.trim();
     const featuredImage = form.featuredImage.trim();
+    const trainingCardImage = form.trainingCardImage?.trim() || "";
 
     if (!title) nextErrors.title = "Title is required";
     if (!fiscalYear) nextErrors.fiscalYear = "Fiscal year is required";
@@ -444,6 +455,13 @@ export function PortfolioForm() {
     }
     if (featuredImage && !isValidImagePath(featuredImage)) {
       nextErrors.featuredImage = "Enter a valid image URL or relative path";
+    }
+    if (
+      !form.useSameTrainingImage &&
+      trainingCardImage &&
+      !isValidImagePath(trainingCardImage)
+    ) {
+      nextErrors.trainingCardImage = "Enter a valid image URL or relative path";
     }
     if (
       form.mode === "online" &&
@@ -1072,26 +1090,71 @@ export function PortfolioForm() {
               <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
                 Media
               </h3>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div
+                className={`grid grid-cols-1 gap-4 ${
+                  !form.useSameTrainingImage ? "md:grid-cols-2" : ""
+                }`}
+              >
                 <div>
                   <ImageUpload
-                    label="Featured Image"
+                    label={
+                      form.type === "training" ? "Header Image" : "Featured Image"
+                    }
                     folder="portfolio"
                     value={form.featuredImage}
                     onChange={(url) => updateForm("featuredImage", url)}
                   />
-
                   {getFieldError(errors, "featuredImage")}
                 </div>
+
+                {!form.useSameTrainingImage && (
+                  <div>
+                    <ImageUpload
+                      label="Portfolio Card Image"
+                      folder="portfolio"
+                      value={form.trainingCardImage || ""}
+                      onChange={(url) =>
+                        updateForm("trainingCardImage", url)
+                      }
+                    />
+                    {getFieldError(errors, "trainingCardImage")}
+                  </div>
+                )}
               </div>
 
-              {form.featuredImage && (
-                <img
-                  src={form.featuredImage}
-                  alt={form.title || "Portfolio preview"}
-                  className="h-44 w-full rounded-lg border object-cover"
+              <label className="flex items-start gap-3 rounded-lg border p-3 text-sm">
+                <Checkbox
+                  className="mt-0.5"
+                  checked={form.useSameTrainingImage !== false}
+                  onCheckedChange={(checked) =>
+                    updateForm("useSameTrainingImage", checked === true)
+                  }
                 />
-              )}
+                <span className="font-medium">
+                  Use Featured Image as Card Image
+                </span>
+              </label>
+
+              <div
+                className={`grid grid-cols-1 gap-4 ${
+                  !form.useSameTrainingImage ? "md:grid-cols-2" : ""
+                }`}
+              >
+                {form.featuredImage && (
+                  <img
+                    src={form.featuredImage}
+                    alt={`${form.title || "Portfolio"} featured image preview`}
+                    className="max-h-44 w-full rounded-lg border object-contain"
+                  />
+                )}
+                {!form.useSameTrainingImage && form.trainingCardImage && (
+                  <img
+                    src={form.trainingCardImage}
+                    alt={`${form.title || "Portfolio"} card image preview`}
+                    className="max-h-44 w-full rounded-lg border object-contain"
+                  />
+                )}
+              </div>
             </div>
 
             <div className="space-y-4 border-t pt-6">
