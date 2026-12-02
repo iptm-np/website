@@ -135,7 +135,7 @@ export function CompanySector() {
             {sectors.map((sector, index) => {
               const Icon = sector.icon;
               return (
-                <Link key={index} to={`/portfolio?sector=${slugify(sector.title)}`} className="block h-full">
+                <Link key={index} to={`/portfolio?sector=${slugify(sector.title)}`} className="block h-full cursor-pointer">
                   <Card className="h-full hover:shadow-lg transition-shadow duration-200">
                     <CardContent className="pt-6">
                       <div className="bg-brand-100 p-3 rounded-full w-fit mb-4">

@@ -1,8 +1,11 @@
 import { ReactNode } from "react";
+import { Link } from "react-router";
 import { Card, CardContent } from "../ui/card";
 import logo from "../../../imports/iptm-logo-nobg.png";
 
 interface PortfolioCardProps {
+  to?: string;
+  linkTabIndex?: number;
   imageUrl?: string | null;
   title: string;
   imageAlt?: string;
@@ -14,6 +17,8 @@ interface PortfolioCardProps {
 }
 
 export function PortfolioCard({
+  to,
+  linkTabIndex,
   imageUrl,
   title,
   imageAlt,
@@ -24,7 +29,7 @@ export function PortfolioCard({
   children,
 }: PortfolioCardProps) {
   return (
-    <Card className="group flex h-full flex-col overflow-hidden rounded-xl border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+    <Card className={`group relative flex h-full flex-col overflow-hidden rounded-xl border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${to ? "cursor-pointer" : ""}`}>
       <div className="w-full bg-slate-100">
         {imageUrl?.trim() ? (
           ambientBlur ? (
@@ -78,17 +83,35 @@ export function PortfolioCard({
           {title}
         </h3>
         {description && (
-          <div className="mt-2 text-sm text-slate-600">{description}</div>
+          <div className={`mt-2 text-sm text-slate-600 ${to ? "[&_a]:relative [&_a]:z-30" : ""}`}>
+            {description}
+          </div>
         )}
         {metadata && (
-          <div className="mt-4 space-y-2 text-sm text-slate-500">
+          <div className={`mt-4 space-y-2 text-sm text-slate-500 ${to ? "[&_a]:relative [&_a]:z-30" : ""}`}>
             {metadata}
           </div>
         )}
         {children && (
-          <div className="mt-auto flex flex-col gap-3 pt-5">{children}</div>
+          <div
+            className={`mt-auto flex flex-col gap-3 pt-5 ${
+              to
+                ? "pointer-events-none relative z-30 [&_a]:pointer-events-auto [&_button]:pointer-events-auto"
+                : ""
+            }`}
+          >
+            {children}
+          </div>
         )}
       </CardContent>
+      {to && (
+        <Link
+          to={to}
+          tabIndex={linkTabIndex}
+          aria-label={`View ${title}`}
+          className="absolute inset-0 z-20 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500"
+        />
+      )}
     </Card>
   );
 }

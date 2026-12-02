@@ -316,12 +316,9 @@ export function ProjectDetail() {
             <h2 className="text-3xl font-bold mb-8">Related Projects</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {relatedProjects.map((relatedProject) => (
-                <Link
-                  key={relatedProject.id}
-                  to={`/projects/${relatedProject.slug}`}
-                  className="group h-full"
-                >
-                  <PortfolioCard
+                <PortfolioCard
+                    key={relatedProject.id}
+                    to={`/projects/${relatedProject.slug}`}
                     imageUrl={relatedProject.imageUrl}
                     title={relatedProject.title}
                     badges={
@@ -357,7 +354,6 @@ export function ProjectDetail() {
                         <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </PortfolioCard>
-                </Link>
               ))}
             </div>
           </div>
@@ -378,7 +374,7 @@ export function ProjectDetail() {
                     onClick={() =>
                       setExpandedFaq(expandedFaq === index ? null : index)
                     }
-                    className="w-full text-left"
+                    className="w-full cursor-pointer text-left"
                   >
                     <CardContent className="pt-6 pb-6">
                       <div className="flex items-start justify-between gap-4">

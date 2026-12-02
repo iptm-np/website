@@ -4,6 +4,7 @@ import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import { Calendar, Clock, CheckCircle, ArrowLeft, Tag } from 'lucide-react';
 import { PortfolioItemDetail } from './PortfolioItemDetail';
+import { PortfolioCardImagePreview } from '../components/PortfolioCardImagePreview';
 import { SanitizedHtml } from '../components/ui/sanitized-html';
 import { formatBSDate } from "../../utils/nepaliDate";
 
@@ -16,9 +17,19 @@ export function EventDetail({ backTo = "/training" }: EventDetailProps) {
   const { events, portfolio } = useContent();
 
   const event = events.find((e) => e.slug === slug);
+  const portfolioItem = portfolio.find(
+    (item) =>
+      item.slug === slug &&
+      item.type === (backTo === "/events-workshops" ? "project" : "training"),
+  );
+  const selectedPortfolioImage = portfolioItem
+    ? portfolioItem.useSameTrainingImage === true
+      ? portfolioItem.featuredImage
+      : portfolioItem.trainingCardImage || portfolioItem.featuredImage
+    : "";
 
   if (!event) {
-    const portfolioItem = portfolio.find(
+    const fallbackPortfolioItem = portfolio.find(
       (item) =>
         item.slug === slug &&
         (item.type === "training" ||
@@ -27,7 +38,9 @@ export function EventDetail({ backTo = "/training" }: EventDetailProps) {
 
     return (
       <PortfolioItemDetail
-        expectedType={portfolioItem?.type === "project" ? "project" : "training"}
+        expectedType={
+          fallbackPortfolioItem?.type === "project" ? "project" : "training"
+        }
         backTo={backTo}
       />
     );
@@ -129,6 +142,13 @@ export function EventDetail({ backTo = "/training" }: EventDetailProps) {
         </div>
       </section>
 
+      {selectedPortfolioImage && (
+        <PortfolioCardImagePreview
+          image={selectedPortfolioImage}
+          title={event.title}
+        />
+      )}
+
       {/* CTA Section */}
       <section className="py-16 bg-brand-600 text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -153,8 +173,10 @@ export function EventDetail({ backTo = "/training" }: EventDetailProps) {
               .filter((e) => e.id !== event.id)
               .slice(0, 3)
               .map((relatedEvent) => (
-                <Link key={relatedEvent.id} to={`${backTo}/${relatedEvent.slug}`}>
-                  <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
+                <Card
+                  key={relatedEvent.id}
+                  className="group relative h-full cursor-pointer transition-shadow hover:shadow-lg"
+                >
                     <CardContent className="pt-6">
                       <div className="flex justify-between items-start mb-3">
                         <h3 className="font-semibold line-clamp-2">{relatedEvent.title}</h3>
@@ -164,15 +186,19 @@ export function EventDetail({ backTo = "/training" }: EventDetailProps) {
                       </div>
                       <SanitizedHtml
                         html={relatedEvent.description}
-                        className="text-sm text-gray-600 mb-3 line-clamp-2 [&_p]:mb-1 [&_strong]:font-semibold [&_em]:italic [&_a]:text-brand-600 [&_a]:underline [&_table]:text-xs [&_th]:text-xs [&_td]:text-xs [&_th]:border-gray-200 [&_td]:border-gray-200 [&_th]:px-1 [&_td]:px-1 [&_th]:py-0.5 [&_td]:py-0.5 [&_th]:bg-gray-50 [&_table]:border-collapse"
+                        className="text-sm text-gray-600 mb-3 line-clamp-2 [&_p]:mb-1 [&_strong]:font-semibold [&_em]:italic [&_a]:relative [&_a]:z-30 [&_a]:text-brand-600 [&_a]:underline [&_table]:text-xs [&_th]:text-xs [&_td]:text-xs [&_th]:border-gray-200 [&_td]:border-gray-200 [&_th]:px-1 [&_td]:px-1 [&_th]:py-0.5 [&_td]:py-0.5 [&_th]:bg-gray-50 [&_table]:border-collapse"
                       />
                       <div className="flex items-center text-xs text-gray-500 gap-2">
                         <Calendar className="h-3 w-3" />
                         <span>{formatBSDate(relatedEvent.startDate)}</span>
                       </div>
                     </CardContent>
-                  </Card>
-                </Link>
+                  <Link
+                    to={`${backTo}/${relatedEvent.slug}`}
+                    aria-label={`View ${relatedEvent.title}`}
+                    className="absolute inset-0 z-20 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500"
+                  />
+                </Card>
               ))}
           </div>
           {events.filter((e) => e.id !== event.id).length === 0 && (

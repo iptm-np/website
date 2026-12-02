@@ -90,7 +90,7 @@ export function CompanyProfile() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {services.map((service, index) => (
-              <Link key={index} to={service.href} className="block h-full">
+              <Link key={index} to={service.href} className="block h-full cursor-pointer">
                 <Card className="h-full hover:shadow-lg transition-shadow duration-200 cursor-pointer">
                   <CardContent className="pt-6">
                     <h3 className="font-semibold text-lg mb-4 text-brand-600">
@@ -129,7 +129,7 @@ export function CompanyProfile() {
               {[...sectors]
                 .sort((a, b) => a.name.localeCompare(b.name))
                 .map((sector) => (
-                  <Link key={sector.id} to={getSectorPortfolioLink(sector.name)} className="block h-full">
+                  <Link key={sector.id} to={getSectorPortfolioLink(sector.name)} className="block h-full cursor-pointer">
                     <Card className="h-full hover:shadow-lg transition-shadow duration-200">
                       <CardContent className="pt-6">
                         <div className="flex items-start gap-3">
@@ -160,7 +160,7 @@ export function CompanyProfile() {
               <Link
                 key={client.id}
                 to={getClientPortfolioLink(client.id)}
-                className="flex items-center justify-center p-6 bg-white rounded-lg hover:shadow-lg transition-shadow duration-200"
+                className="flex cursor-pointer items-center justify-center p-6 bg-white rounded-lg hover:shadow-lg transition-shadow duration-200"
               >
                 <img
                   src={client.logoUrl}

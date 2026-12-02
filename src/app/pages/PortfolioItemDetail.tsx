@@ -8,6 +8,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { Button } from "../components/ui/button";
+import { PortfolioCardImagePreview } from "../components/PortfolioCardImagePreview";
 import { useContent } from "../contexts/ContentContext";
 import { PublicPortfolioItem, PublicPortfolioType } from "../../types/portfolio.types";
 import { formatContractAmount, getPublicPortfolioItems } from "../../services/portfolio.service";
@@ -290,6 +291,17 @@ export function PortfolioItemDetail({
         </aside>
       </section>
 
+      {item.type === "training" && (
+        <PortfolioCardImagePreview
+          image={
+            item.useSameTrainingImage === true
+              ? item.featuredImage
+              : item.trainingCardImage || item.featuredImage
+          }
+          title={item.title}
+        />
+      )}
+
       {gallery.length > 0 && (
         <section className="border-t bg-slate-50 py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -311,7 +323,7 @@ export function PortfolioItemDetail({
                 <Link
                   key={index}
                   to={`/gallery/${item.slug}`}
-                  className="group relative overflow-hidden rounded-lg"
+                  className="group relative cursor-pointer overflow-hidden rounded-lg"
                 >
                   <img
                     src={src}

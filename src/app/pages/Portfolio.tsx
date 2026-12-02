@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import {
   ArrowRight,
   BriefcaseBusiness,
@@ -340,7 +340,13 @@ export function Portfolio() {
                     <tr
                       key={item.id}
                       onClick={() => handleRowClick(item)}
-                      className="cursor-pointer transition-colors hover:bg-cyan-50/60"
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') handleRowClick(item);
+                      }}
+                      role="link"
+                      tabIndex={0}
+                      aria-label={`View ${item.title}`}
+                      className="cursor-pointer transition-colors hover:bg-cyan-50/60 focus-visible:outline-2 focus-visible:outline-brand-600"
                     >
                       <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-500">
                         {(page - 1) * PAGE_SIZE + index + 1}
@@ -379,11 +385,10 @@ export function Portfolio() {
               </div>
             ) : (
               visibleItems.map((item, index) => (
-                <button
+                <Link
                   key={item.id}
-                  type="button"
-                  onClick={() => handleRowClick(item)}
-                  className="w-full rounded-lg border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-cyan-200 hover:bg-cyan-50/50"
+                  to={getItemLink(item)}
+                  className="block w-full cursor-pointer rounded-lg border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-cyan-200 hover:bg-cyan-50/50"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -418,7 +423,7 @@ export function Portfolio() {
                       <p className="font-medium text-slate-900">{item.partnerFirms || '-'}</p>
                     </div>
                   </div>
-                </button>
+                </Link>
               ))
             )}
           </div>

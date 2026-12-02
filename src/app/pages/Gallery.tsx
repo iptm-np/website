@@ -57,7 +57,7 @@ export function Gallery() {
                 <Link
                   key={group.id}
                   to={`/gallery/${group.slug}`}
-                  className="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
+                  className="group cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
                 >
                   <div className="relative">
                     <img

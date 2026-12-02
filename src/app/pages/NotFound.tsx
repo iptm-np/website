@@ -142,7 +142,7 @@ export function NotFound() {
                 <Link
                   key={item.path}
                   to={item.path}
-                  className="group block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e3094] focus-visible:ring-offset-2"
+                  className="group block h-full cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2e3094] focus-visible:ring-offset-2"
                 >
                   <Card
                     className={`h-full rounded-2xl border border-gray-200/80 bg-white shadow-sm transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-lg ${item.borderHover}`}

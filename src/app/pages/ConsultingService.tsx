@@ -240,12 +240,9 @@ export function ConsultingService() {
                   )?.name;
 
                   return (
-                    <Link
-                      key={assignment.id}
-                      to={`/consulting/${assignment.slug}`}
-                      className="group h-full"
-                    >
-                      <PortfolioCard
+                    <PortfolioCard
+                        key={assignment.id}
+                        to={`/consulting/${assignment.slug}`}
                         imageUrl={
                           assignment.useSameTrainingImage === true
                             ? assignment.featuredImage
@@ -294,7 +291,6 @@ export function ConsultingService() {
                             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                         </div>
                       </PortfolioCard>
-                    </Link>
                   );
                 })}
               </div>

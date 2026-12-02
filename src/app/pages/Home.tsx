@@ -425,6 +425,7 @@ export function Home() {
                 {upcomingTrainingItems.map((training) => (
                   <PortfolioCard
                     key={training.id}
+                    to={`/training/${training.slug}`}
                     imageUrl={
                       training.useSameTrainingImage === true
                         ? training.featuredImage
@@ -636,13 +637,13 @@ export function Home() {
                       inert={copy > 0}
                     >
                       {featuredPortfolioItems.map((item) => (
-                        <Link
+                        <div
                           key={`${copy}-${item.id}`}
-                          to={getPortfolioLink(item)}
-                          tabIndex={copy === 0 ? undefined : -1}
-                          className="group w-[85vw] max-w-sm shrink-0 md:w-[38vw] lg:w-[30vw]"
+                          className="w-[85vw] max-w-sm shrink-0 md:w-[38vw] lg:w-[30vw]"
                         >
                           <PortfolioCard
+                            to={getPortfolioLink(item)}
+                            linkTabIndex={copy === 0 ? undefined : -1}
                             imageUrl={
                               item.useSameTrainingImage === true
                                 ? item.featuredImage
@@ -678,7 +679,7 @@ export function Home() {
                               </>
                             }
                           />
-                        </Link>
+                        </div>
                       ))}
                     </div>
                   ))}
@@ -712,7 +713,7 @@ export function Home() {
                   <Link
                     key={client.id}
                     to={getClientPortfolioLink(client.id)}
-                    className="flex items-center justify-center p-6 bg-white rounded-lg hover:shadow-lg transition-shadow duration-200"
+                    className="flex cursor-pointer items-center justify-center p-6 bg-white rounded-lg hover:shadow-lg transition-shadow duration-200"
                   >
                     <img
                       src={client.logoUrl}

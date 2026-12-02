@@ -357,6 +357,7 @@ export function Training({
               {filteredItems.map((event) => (
                 <div key={event.id} className="h-full">
                   <PortfolioCard
+                    to={`${eventDetailsPath}/${event.slug}`}
                     imageUrl={event.imageUrl}
                     ambientBlur={!isEventsWorkshopsPage}
                     title={event.title}

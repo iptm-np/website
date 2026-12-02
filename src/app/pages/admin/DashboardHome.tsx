@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { useContent } from '../../contexts/ContentContext';
 import {
@@ -26,7 +26,6 @@ const SECTION_ROUTES: Record<Section, string> = {
 };
 
 export function DashboardHome() {
-  const navigate = useNavigate();
   const { teamMembers, clients, portfolio, sectors, heroImages } = useContent();
 
   const projectCount = portfolio.filter(
@@ -97,25 +96,27 @@ export function DashboardHome() {
         const Icon = stat.icon;
 
         return (
-          <Card
+          <Link
             key={stat.label}
-            onClick={() => navigate(SECTION_ROUTES[stat.section])}
-            className="cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+            to={SECTION_ROUTES[stat.section]}
+            className="block h-full"
           >
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-600">
-                {stat.label}
-              </CardTitle>
+            <Card className="h-full cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-gray-600">
+                  {stat.label}
+                </CardTitle>
 
-              <Icon className="h-5 w-5 text-brand-600" />
-            </CardHeader>
+                <Icon className="h-5 w-5 text-brand-600" />
+              </CardHeader>
 
-            <CardContent>
-              <p className="text-3xl font-bold text-brand-600">
-                {stat.value}
-              </p>
-            </CardContent>
-          </Card>
+              <CardContent>
+                <p className="text-3xl font-bold text-brand-600">
+                  {stat.value}
+                </p>
+              </CardContent>
+            </Card>
+          </Link>
         );
       })}
     </div>

@@ -81,7 +81,7 @@ export function GalleryDetail() {
               key={index}
               type="button"
               onClick={() => setLightboxIndex(index)}
-              className="group overflow-hidden rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="group cursor-pointer overflow-hidden rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
               aria-label={`Open photo ${index + 1} of ${images.length}`}
             >
               <img
