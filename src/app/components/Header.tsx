@@ -10,12 +10,19 @@ export function Header() {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [trainingMenuOpen, setTrainingMenuOpen] = useState(false);
+  const [aboutMenuOpen, setAboutMenuOpen] = useState(false);
   const { contactInfo } = useContent();
 
+  const isAboutActive =
+    location.pathname === '/about' ||
+    location.pathname.startsWith('/team') ||
+    location.pathname.startsWith('/about/resource-persons');
   const isActive = (path: string) =>
     path === '/training/upcoming'
       ? location.pathname.startsWith('/training')
-      : location.pathname === path;
+      : path === '/about'
+        ? isAboutActive
+        : location.pathname === path;
   const isAdmin = location.pathname.startsWith('/admin');
 
   if (isAdmin) {
@@ -39,6 +46,11 @@ export function Header() {
     { path: '/training/ongoing', label: 'Ongoing Training' },
     { path: '/training/completed', label: 'Completed Training' },
     { path: '/training/international', label: 'International Training' },
+  ];
+
+  const aboutLinks = [
+    { path: '/team', label: 'Our Team' },
+    { path: '/about/resource-persons', label: 'Resource Persons' },
   ];
 
   const isTrainingPageActive = (path: string) =>
@@ -69,7 +81,67 @@ export function Header() {
       {/* Desktop Navigation */}
       <nav className="hidden md:flex space-x-8">
         {navLinks.map((link) => (
-          link.path === '/training/upcoming' ? (
+          link.path === '/about' ? (
+            <div
+              key={link.path}
+              className="relative flex items-center"
+              onMouseEnter={() => setAboutMenuOpen(true)}
+              onMouseLeave={() => setAboutMenuOpen(false)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') setAboutMenuOpen(false);
+              }}
+            >
+              <Link
+                to={link.path}
+                className={`text-sm font-medium transition-colors ${
+                  isActive(link.path) ? 'text-white' : 'text-white/90 hover:text-white'
+                }`}
+              >
+                {link.label}
+              </Link>
+              <button
+                type="button"
+                aria-label="Toggle About Us submenu"
+                aria-haspopup="true"
+                aria-expanded={aboutMenuOpen}
+                onClick={() => setAboutMenuOpen((open) => !open)}
+                className="ml-1 text-white/90 hover:text-white"
+              >
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform ${
+                    aboutMenuOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              {aboutMenuOpen && (
+                <div className="absolute left-0 top-full z-50 w-56 pt-2">
+                  <div className="overflow-hidden rounded-md bg-white py-1 shadow-lg ring-1 ring-black/10">
+                    {aboutLinks.map((aboutLink) => (
+                      <Link
+                        key={aboutLink.path}
+                        to={aboutLink.path}
+                        aria-current={
+                          location.pathname === aboutLink.path ||
+                          (aboutLink.path === '/team' && location.pathname.startsWith('/team'))
+                            ? 'page'
+                            : undefined
+                        }
+                        onClick={() => setAboutMenuOpen(false)}
+                        className={`block px-4 py-2.5 text-sm transition-colors ${
+                          location.pathname === aboutLink.path ||
+                          (aboutLink.path === '/team' && location.pathname.startsWith('/team'))
+                            ? 'bg-brand-50 font-semibold text-brand-700'
+                            : 'text-slate-700 hover:bg-slate-50 hover:text-brand-700'
+                        }`}
+                      >
+                        {aboutLink.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : link.path === '/training/upcoming' ? (
             <div
               key={link.path}
               className="relative"
@@ -186,7 +258,66 @@ export function Header() {
       <div className="md:hidden pb-4">
         <nav className="flex flex-col space-y-4">
           {navLinks.map((link) => (
-            link.path === '/training/upcoming' ? (
+            link.path === '/about' ? (
+              <div key={link.path}>
+                <div className="flex items-center justify-between">
+                  <Link
+                    to={link.path}
+                    className={`text-sm font-medium ${
+                      isActive(link.path) ? 'text-white' : 'text-white/90'
+                    }`}
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setAboutMenuOpen(false);
+                    }}
+                  >
+                    {link.label}
+                  </Link>
+                  <button
+                    type="button"
+                    aria-label="Toggle About Us submenu"
+                    aria-haspopup="true"
+                    aria-expanded={aboutMenuOpen}
+                    onClick={() => setAboutMenuOpen((open) => !open)}
+                    className="p-1 text-white/90"
+                  >
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${
+                        aboutMenuOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                </div>
+                {aboutMenuOpen && (
+                  <div className="mt-3 flex flex-col gap-3 border-l border-white/30 pl-4">
+                    {aboutLinks.map((aboutLink) => (
+                      <Link
+                        key={aboutLink.path}
+                        to={aboutLink.path}
+                        aria-current={
+                          location.pathname === aboutLink.path ||
+                          (aboutLink.path === '/team' && location.pathname.startsWith('/team'))
+                            ? 'page'
+                            : undefined
+                        }
+                        className={`text-sm ${
+                          location.pathname === aboutLink.path ||
+                          (aboutLink.path === '/team' && location.pathname.startsWith('/team'))
+                            ? 'font-semibold text-white'
+                            : 'text-white/80 hover:text-white'
+                        }`}
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          setAboutMenuOpen(false);
+                        }}
+                      >
+                        {aboutLink.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : link.path === '/training/upcoming' ? (
               <div key={link.path}>
                 <button
                   type="button"

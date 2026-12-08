@@ -2,6 +2,7 @@ export type Section =
   | 'dashboard'
   | 'portfolio'
   | 'team'
+  | 'resource-persons'
   | 'clients'
   | 'sectors'
   | 'faqs'

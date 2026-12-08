@@ -15,6 +15,8 @@ import {
   setDoc,
   deleteDoc,
   doc,
+  onSnapshot,
+  serverTimestamp,
 } from "firebase/firestore";
 
 import { db } from "../../firebase"; // Adjust path if needed
@@ -33,6 +35,15 @@ export interface TeamMember {
   imageUrl: string;
   slug: string;
   isLeadership?: boolean;
+}
+
+export interface ResourcePerson {
+  id: string;
+  name: string;
+  professionalTitle: string;
+  shortBio: string;
+  photo: string;
+  displayOrder: number;
 }
 
 export interface Client {
@@ -148,6 +159,9 @@ export interface ContactInfo {
 
 interface ContentContextType {
   teamMembers: TeamMember[];
+  resourcePersons: ResourcePerson[];
+  resourcePersonsLoading: boolean;
+  resourcePersonsError: string | null;
   projects: Project[];
   galleryImages: GalleryImage[];
   events: Event[];
@@ -166,6 +180,14 @@ interface ContentContextType {
     member: Omit<TeamMember, "id">
   ) => Promise<void>;
   deleteTeamMember: (id: string) => Promise<void>;
+
+  addResourcePerson: (person: Omit<ResourcePerson, "id">) => Promise<void>;
+  updateResourcePerson: (
+    id: string,
+    person: Omit<ResourcePerson, "id">
+  ) => Promise<void>;
+  updateResourcePersonOrder: (id: string, displayOrder: number) => Promise<void>;
+  deleteResourcePerson: (id: string) => Promise<void>;
 
   addProject: (project: Omit<Project, "id">) => Promise<void>;
   updateProject: (
@@ -240,6 +262,9 @@ export function ContentProvider({
   children: ReactNode;
 }) {
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
+  const [resourcePersons, setResourcePersons] = useState<ResourcePerson[]>([]);
+  const [resourcePersonsLoading, setResourcePersonsLoading] = useState(true);
+  const [resourcePersonsError, setResourcePersonsError] = useState<string | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
@@ -269,6 +294,39 @@ export function ContentProvider({
     fetchHeroImages();
     fetchContactInfo();
     fetchPageHeroImages();
+  }, []);
+
+  useEffect(() => {
+    return onSnapshot(
+      collection(db, "resourcePersons"),
+      (snapshot) => {
+        const data = snapshot.docs
+          .map((resourcePerson) => {
+            const person = resourcePerson.data();
+            return {
+              id: resourcePerson.id,
+              name: person.name as string,
+              professionalTitle: person.professionalTitle as string,
+              shortBio: person.shortBio as string,
+              photo: person.photo as string,
+              displayOrder:
+                typeof person.displayOrder === "number" ? person.displayOrder : 0,
+            };
+          })
+          .sort(
+            (a, b) =>
+              a.displayOrder - b.displayOrder || a.name.localeCompare(b.name)
+          );
+        setResourcePersons(data);
+        setResourcePersonsError(null);
+        setResourcePersonsLoading(false);
+      },
+      (error) => {
+        console.error("Error fetching resource persons:", error);
+        setResourcePersonsError("Resource persons could not be loaded.");
+        setResourcePersonsLoading(false);
+      }
+    );
   }, []);
 
   /* =========================
@@ -342,6 +400,38 @@ export function ContentProvider({
     } catch (error) {
       console.error("Error deleting team member:", error);
     }
+  };
+
+  const addResourcePerson = async (person: Omit<ResourcePerson, "id">) => {
+    await addDoc(collection(db, "resourcePersons"), {
+      ...person,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  };
+
+  const updateResourcePerson = async (
+    id: string,
+    person: Omit<ResourcePerson, "id">
+  ) => {
+    await updateDoc(doc(db, "resourcePersons", id), {
+      ...person,
+      updatedAt: serverTimestamp(),
+    });
+  };
+
+  const updateResourcePersonOrder = async (
+    id: string,
+    displayOrder: number
+  ) => {
+    await updateDoc(doc(db, "resourcePersons", id), {
+      displayOrder,
+      updatedAt: serverTimestamp(),
+    });
+  };
+
+  const deleteResourcePerson = async (id: string) => {
+    await deleteDoc(doc(db, "resourcePersons", id));
   };
 
   /* =========================
@@ -1134,6 +1224,9 @@ const savePrivacyPolicy = async (policy: PrivacyPolicy) => {
     <ContentContext.Provider
       value={{
         teamMembers,
+        resourcePersons,
+        resourcePersonsLoading,
+        resourcePersonsError,
         projects,
         galleryImages,
         events,
@@ -1148,6 +1241,10 @@ const savePrivacyPolicy = async (policy: PrivacyPolicy) => {
         addTeamMember,
         updateTeamMember,
         deleteTeamMember,
+        addResourcePerson,
+        updateResourcePerson,
+        updateResourcePersonOrder,
+        deleteResourcePerson,
 
         addProject,
         updateProject,

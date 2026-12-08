@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import {
   LayoutDashboard,
   Users,
+  UserRound,
   LogOut,
   Home,
   CircleHelp,
@@ -21,6 +22,7 @@ const NAV_ITEMS: { id: Section; label: string; to: string; icon: React.ReactNode
   { id: 'dashboard', label: 'Dashboard', to: '/admin', icon: <LayoutDashboard className="h-5 w-5" /> },
   { id: 'portfolio', label: 'Portfolio', to: '/admin/portfolio', icon: <ClipboardList className="h-5 w-5" /> },
   { id: 'team', label: 'Team', to: '/admin/team', icon: <Users className="h-5 w-5" /> },
+  { id: 'resource-persons', label: 'Resource Persons', to: '/admin/resource-persons', icon: <UserRound className="h-5 w-5" /> },
   { id: 'clients', label: 'Clients', to: '/admin/clients', icon: <Landmark className="h-5 w-5" /> },
   { id: 'sectors', label: 'Sectors', to: '/admin/sectors', icon: <Factory className="h-5 w-5" /> },
   { id: 'faqs', label: 'FAQs', to: '/admin/faqs', icon: <CircleHelp className="h-5 w-5" /> },
@@ -34,6 +36,7 @@ const SECTION_LABELS: Record<Section, string> = {
   dashboard: 'Dashboard',
   portfolio: 'Portfolio',
   team: 'Team',
+  'resource-persons': 'Resource Persons',
   clients: 'Clients',
   sectors: 'Sectors',
   faqs: 'FAQs',

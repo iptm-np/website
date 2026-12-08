@@ -10,6 +10,7 @@ import { Contact } from './pages/Contact';
 import { ConsultingService } from './pages/ConsultingService';
 import { Portfolio } from './pages/Portfolio';
 import { Team } from './pages/Team';
+import { ResourcePersons } from './pages/ResourcePersons';
 import { TeamMemberDetail } from './pages/TeamMemberDetail';
 import { CompanyProfile } from './pages/CompanyProfile';
 import { CompanySector } from './pages/CompanySector';
@@ -20,6 +21,8 @@ import { PortfolioSection } from './pages/admin/PortfolioSection';
 import { PortfolioForm } from './pages/admin/PortfolioForm';
 import { TeamSection } from './pages/admin/TeamSection';
 import { TeamForm } from './pages/admin/TeamForm';
+import { ResourcePersonsSection } from './pages/admin/ResourcePersonsSection';
+import { ResourcePersonForm } from './pages/admin/ResourcePersonForm';
 import { ClientsManagement } from './pages/admin/Clients';
 import { ClientForm } from './pages/admin/ClientForm';
 import { SectorsManagement } from './pages/admin/Sectors';
@@ -49,6 +52,7 @@ export const router = createBrowserRouter([
       { path: 'company-profile', Component: CompanyProfile },
       { path: 'team', Component: Team },
       { path: 'team/:slug', Component: TeamMemberDetail },
+      { path: 'about/resource-persons', Component: ResourcePersons },
       { path: 'training', element: <Training trainingPage="upcoming" /> },
       { path: 'training/upcoming', element: <Training trainingPage="upcoming" /> },
       { path: 'training/ongoing', element: <Training trainingPage="ongoing" /> },
@@ -95,6 +99,9 @@ export const router = createBrowserRouter([
       { path: 'team', Component: TeamSection },
       { path: 'team/add', Component: TeamForm },
       { path: 'team/edit/:slug', Component: TeamForm },
+      { path: 'resource-persons', Component: ResourcePersonsSection },
+      { path: 'resource-persons/add', Component: ResourcePersonForm },
+      { path: 'resource-persons/edit/:id', Component: ResourcePersonForm },
       { path: 'clients', Component: ClientsManagement },
       { path: 'clients/add', Component: ClientForm },
       { path: 'clients/edit/:slug', Component: ClientForm },

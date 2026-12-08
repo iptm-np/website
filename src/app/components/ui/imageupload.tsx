@@ -14,6 +14,7 @@ type ImageUploadProps = {
   value?: string;
   folder?: string;
   disabled?: boolean;
+  onUploadingChange?: (uploading: boolean) => void;
   onChange: (url: string) => void;
 };
 
@@ -22,6 +23,7 @@ export function ImageUpload({
   value,
   folder = "uploads",
   disabled,
+  onUploadingChange,
   onChange,
 }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false);
@@ -29,6 +31,7 @@ export function ImageUpload({
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
 
     if (!file) return;
 
@@ -44,6 +47,7 @@ export function ImageUpload({
 
     try {
       setUploading(true);
+      onUploadingChange?.(true);
       setFileName(file.name);
 
       const url = await uploadImage(file, folder);
@@ -56,6 +60,7 @@ export function ImageUpload({
       setFileName("");
     } finally {
       setUploading(false);
+      onUploadingChange?.(false);
     }
   };
 
