@@ -9,7 +9,7 @@ import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Textarea } from "../components/ui/textarea";
-import { Mail, Phone, MapPin, Clock, Send } from "lucide-react";
+import { Mail, Phone, MapPin, Clock, Send, Globe } from "lucide-react";
 import { toast } from "sonner";
 import { useContent } from "../contexts/ContentContext";
 import { PageHeroBackground } from "../components/PageHeroBackground";
@@ -21,6 +21,15 @@ export function Contact() {
 
   const address = contactInfo?.address || "";
   const email = contactInfo?.email || "";
+  const website = contactInfo?.website || "";
+  const socialLinks = [
+    { label: "Facebook", href: contactInfo?.facebook },
+    { label: "Instagram", href: contactInfo?.instagram },
+    { label: "YouTube", href: contactInfo?.youtube },
+    { label: "TikTok", href: contactInfo?.tiktok },
+    { label: "X", href: contactInfo?.x },
+    { label: "LinkedIn", href: contactInfo?.linkedin },
+  ].filter((link): link is { label: string; href: string } => Boolean(link.href?.trim()));
   const { primaryPhone, secondaryPhones } = getContactPhoneNumbers(contactInfo);
   const hasPhoneNumbers = Boolean(primaryPhone || secondaryPhones.length);
   const businessHours = contactInfo?.businessHours || "";
@@ -231,6 +240,50 @@ export function Contact() {
                             {email}
                           </a>
                         </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {website && (
+                  <Card>
+                    <CardContent className="pt-6">
+                      <div className="flex items-start gap-4">
+                        <div className="bg-brand-100 p-3 rounded-full">
+                          <Globe className="h-6 w-6 text-brand-600" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold mb-1">Website</h3>
+                          <a
+                            href={website}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-brand-600 hover:underline"
+                          >
+                            {website}
+                          </a>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {socialLinks.length > 0 && (
+                  <Card>
+                    <CardContent className="pt-6">
+                      <h3 className="font-semibold mb-3">Social Media</h3>
+                      <div className="flex flex-wrap gap-3">
+                        {socialLinks.map(({ label, href }) => (
+                          <a
+                            key={label}
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-brand-600 hover:underline"
+                          >
+                            {label}
+                          </a>
+                        ))}
                       </div>
                     </CardContent>
                   </Card>

@@ -143,6 +143,9 @@ export interface PrivacyPolicy {
 }
 
 export interface ContactInfo {
+  companyName?: string;
+  logoUrl?: string;
+  website?: string;
   address: string;
   email: string;
   phone: string;
@@ -292,8 +295,21 @@ export function ContentProvider({
     fetchHomeFaqs();
     fetchPrivacyPolicy();
     fetchHeroImages();
-    fetchContactInfo();
     fetchPageHeroImages();
+  }, []);
+
+  useEffect(() => {
+    return onSnapshot(
+      doc(db, "siteContent", "contactInfo"),
+      (snapshot) => {
+        setContactInfo(
+          snapshot.exists() ? (snapshot.data() as ContactInfo) : null
+        );
+      },
+      (error) => {
+        console.error("Error fetching contact info:", error);
+      }
+    );
   }, []);
 
   useEffect(() => {
@@ -1085,21 +1101,6 @@ export function ContentProvider({
   /* =========================
      CONTACT INFO
      ========================= */
-
-  const fetchContactInfo = async () => {
-    try {
-      const snapshot = await getDoc(doc(db, "siteContent", "contactInfo"));
-
-      if (!snapshot.exists()) {
-        setContactInfo(null);
-        return;
-      }
-
-      setContactInfo(snapshot.data() as ContactInfo);
-    } catch (error) {
-      console.error("Error fetching contact info:", error);
-    }
-  };
 
   const saveContactInfo = async (info: ContactInfo) => {
     try {

@@ -1,5 +1,5 @@
 import { useLocation, Link } from 'react-router';
-import { Mail, Phone, MapPin } from 'lucide-react';
+import { Mail, Phone, MapPin, Globe } from 'lucide-react';
 import { useContent } from '../contexts/ContentContext';
 import { getContactPhoneNumbers } from '../utils/contactPhones';
 
@@ -14,6 +14,8 @@ export function Footer() {
 
   const address = contactInfo?.address || '';
   const email = contactInfo?.email || '';
+  const companyName = contactInfo?.companyName || 'IPTM Nepal Pvt. Ltd.';
+  const website = contactInfo?.website || '';
   const { primaryPhone, secondaryPhones } = getContactPhoneNumbers(contactInfo);
   const hasPhoneNumbers = Boolean(primaryPhone || secondaryPhones.length);
 
@@ -22,7 +24,7 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
-            <h3 className="text-xl font-bold mb-4">IPTM Nepal Pvt. Ltd.</h3>
+            <h3 className="text-xl font-bold mb-4">{companyName}</h3>
             <p className="text-gray-400">
 Leading professional training and capacity-building firm in Nepal, providing corporate training, professional development, and skill development solutions for individuals and organizations.            </p>
           </div>
@@ -55,6 +57,19 @@ Leading professional training and capacity-building firm in Nepal, providing cor
                       {email}
                     </a>
                   </span>
+                </div>
+              )}
+              {website && (
+                <div className="flex items-center space-x-3 text-gray-400">
+                  <Globe className="h-5 w-5" />
+                  <a
+                    href={website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white transition-colors"
+                  >
+                    {website}
+                  </a>
                 </div>
               )}
               {address && (
@@ -126,7 +141,7 @@ Leading professional training and capacity-building firm in Nepal, providing cor
         </div>
 
         <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
-          <p>&copy; {new Date().getFullYear()} IPTM Nepal Pvt. Ltd. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} {companyName} All rights reserved.</p>
         </div>
       </div>
     </footer>

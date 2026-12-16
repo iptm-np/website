@@ -4,14 +4,20 @@ import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import { Textarea } from "../../components/ui/textarea";
+import { ImageUpload } from "../../components/ui/imageupload";
 import { useContent, ContactInfo } from "../../contexts/ContentContext";
 import { toast } from "sonner";
 import { Save, Building2, Mail, Phone, Clock } from "lucide-react";
 import { FaLinkedin } from "react-icons/fa";
 import { SiInstagram, SiFacebook, SiYoutube, SiTiktok, SiX } from "react-icons/si";
 import { getContactPhoneNumbers, splitPhoneInput } from "../../utils/contactPhones";
+import { DigitalBusinessCardsSection } from "./DigitalBusinessCardsSection";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
 
 const defaultContactInfo: ContactInfo = {
+  companyName: "",
+  logoUrl: "",
+  website: "",
   address: "",
   email: "",
   phone: "",
@@ -45,6 +51,9 @@ export function ContactInfoSection() {
       const { primaryPhone, secondaryPhones } = getContactPhoneNumbers(contactInfo);
 
       setForm({
+        companyName: contactInfo.companyName || "",
+        logoUrl: contactInfo.logoUrl || "",
+        website: contactInfo.website || "",
         address: contactInfo.address || "",
         email: contactInfo.email || "",
         phone: [primaryPhone, ...secondaryPhones].filter(Boolean).join(", "),
@@ -62,6 +71,17 @@ export function ContactInfoSection() {
 
   const validate = (): boolean => {
     const next: Partial<Record<keyof ContactInfo, string>> = {};
+
+    if (form.website?.trim()) {
+      try {
+        const website = new URL(form.website.trim());
+        if (website.protocol !== "http:" && website.protocol !== "https:") {
+          next.website = "Please enter a valid website URL";
+        }
+      } catch {
+        next.website = "Please enter a valid website URL";
+      }
+    }
 
     if (!form.address.trim()) {
       next.address = "Office address is required";
@@ -103,6 +123,9 @@ export function ContactInfoSection() {
     setSaving(true);
     try {
       await saveContactInfo({
+        companyName: form.companyName?.trim() || "",
+        logoUrl: form.logoUrl?.trim() || "",
+        website: form.website?.trim() || "",
         address: form.address.trim(),
         email: form.email.trim(),
         phone: phoneNumbers[0],
@@ -135,6 +158,16 @@ export function ContactInfoSection() {
   }
 
   return (
+    <Tabs defaultValue="information" className="space-y-6">
+      <TabsList className="h-auto w-full justify-start gap-1 rounded-lg bg-white p-1 shadow-sm sm:w-auto">
+        <TabsTrigger value="information" className="px-4 py-2 data-[state=active]:text-brand-700">
+          Contact Information
+        </TabsTrigger>
+        <TabsTrigger value="cards" className="px-4 py-2 data-[state=active]:text-brand-700">
+          Digital Business Cards
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="information">
     <div className="space-y-6 max-w-3xl">
       <Card>
         <CardHeader>
@@ -142,6 +175,45 @@ export function ContactInfoSection() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                Company Details
+              </h3>
+
+              <div>
+                <Label htmlFor="contact-company-name">Company Name</Label>
+                <Input
+                  id="contact-company-name"
+                  value={form.companyName || ""}
+                  onChange={(e) => setForm({ ...form, companyName: e.target.value })}
+                  placeholder="Company name"
+                  className="mt-2"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="contact-website">Company Website</Label>
+                <Input
+                  id="contact-website"
+                  type="url"
+                  value={form.website || ""}
+                  onChange={(e) => setForm({ ...form, website: e.target.value })}
+                  placeholder="https://example.com"
+                  className="mt-2"
+                />
+                {errors.website && (
+                  <p className="text-sm text-red-600 mt-1">{errors.website}</p>
+                )}
+              </div>
+
+              <ImageUpload
+                label="Official Company Logo"
+                folder="company"
+                value={form.logoUrl || ""}
+                onChange={(logoUrl) => setForm({ ...form, logoUrl })}
+              />
+            </div>
+
             {/* Address */}
             <div className="space-y-4">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
@@ -286,5 +358,10 @@ export function ContactInfoSection() {
         </CardContent>
       </Card>
     </div>
+      </TabsContent>
+      <TabsContent value="cards">
+        <DigitalBusinessCardsSection />
+      </TabsContent>
+    </Tabs>
   );
 }

@@ -29,6 +29,59 @@ service cloud.firestore {
       allow write: if request.auth != null;
     }
 
+    // DIGITAL BUSINESS CARDS
+    match /digitalBusinessCards/{cardId} {
+      function hasValidCardFields() {
+        return request.resource.data.keys().hasAll([
+            'teamMemberId',
+            'slug',
+            'isPublished',
+            'createdAt',
+            'updatedAt'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'teamMemberId',
+            'slug',
+            'employeePhone',
+            'employeeEmail',
+            'employeeSocialLinks',
+            'isPublished',
+            'createdAt',
+            'updatedAt'
+          ])
+          && request.resource.data.teamMemberId is string
+          && request.resource.data.slug is string
+          && request.resource.data.slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
+          && request.resource.data.isPublished is bool
+          && request.resource.data.createdAt is timestamp
+          && request.resource.data.updatedAt == request.time
+          && exists(
+            /databases/$(database)/documents/teamMembers/$(request.resource.data.teamMemberId)
+          )
+          && (!('employeePhone' in request.resource.data)
+            || request.resource.data.employeePhone is string)
+          && (!('employeeEmail' in request.resource.data)
+            || request.resource.data.employeeEmail is string)
+          && (!('employeeSocialLinks' in request.resource.data)
+            || (request.resource.data.employeeSocialLinks is map
+              && request.resource.data.employeeSocialLinks.keys().hasOnly([
+                'linkedin'
+              ])));
+      }
+
+      // Public queries must include isPublished == true; signed-in admins can manage all cards.
+      allow get, list: if request.auth != null || resource.data.isPublished == true;
+      allow create: if request.auth != null
+        && hasValidCardFields()
+        && request.resource.data.createdAt == request.time;
+      allow update: if request.auth != null
+        && hasValidCardFields()
+        && request.resource.data.teamMemberId == resource.data.teamMemberId
+        && request.resource.data.slug == resource.data.slug
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if request.auth != null;
+    }
+
     // RESOURCE PERSONS
     match /resourcePersons/{docId} {
       allow read: if true;

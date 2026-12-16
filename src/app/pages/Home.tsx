@@ -34,6 +34,7 @@ const engineering = new URL("../../imports/og-image.webp", import.meta.url)
 import { Helmet } from "react-helmet-async";
 import { slugify } from "../../utils/slug";
 import { formatBSDate } from "../../utils/nepaliDate";
+import { getContactPhoneNumbers } from "../utils/contactPhones";
 
 const portfolioTypeLabels: Record<PublicPortfolioType, string> = {
   project: "Events & Workshops",
@@ -49,7 +50,8 @@ const formatTrainingDate = (date: string) => {
 };
 
 export function Home() {
-  const { clients, portfolio, heroImages } = useContent();
+  const { clients, portfolio, heroImages, contactInfo } = useContent();
+  const { primaryPhone } = getContactPhoneNumbers(contactInfo);
   const [heroApi, setHeroApi] = useState<CarouselApi | null>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [now, setNow] = useState(() => new Date());
@@ -246,26 +248,30 @@ export function Home() {
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "CapacityBuildingOrganization",
-            name: "IPTM Nepal",
-            url: "https://www.iptmnepal.com",
-            logo: "https://www.iptmnepal.com/iptm-nepal_logo.webp",
+            name: contactInfo?.companyName || undefined,
+            url: contactInfo?.website || undefined,
+            logo: contactInfo?.logoUrl || undefined,
             image: "https://www.iptmnepal.com/og-image.webp",
             description:
               "Capacity building and training solutions provider in Nepal.",
-            telephone: "+977-9841531682",
-            email: "iptmnepal@gmail.com",
-            address: {
+            telephone: primaryPhone || undefined,
+            email: contactInfo?.email || undefined,
+            address: contactInfo?.address
+              ? {
               "@type": "PostalAddress",
-              streetAddress: "Tripureshwor",
-              addressLocality: "Kathmandu",
-              addressRegion: "Bagmati Province",
-              postalCode: "44600",
+              streetAddress: contactInfo.address,
               addressCountry: "NP",
-            },
+            }
+              : undefined,
             areaServed: "Nepal",
             sameAs: [
-              // add your LinkedIn, Facebook etc.
-            ],
+              contactInfo?.facebook,
+              contactInfo?.instagram,
+              contactInfo?.youtube,
+              contactInfo?.tiktok,
+              contactInfo?.x,
+              contactInfo?.linkedin,
+            ].filter(Boolean),
           })}
         </script>
       </Helmet>

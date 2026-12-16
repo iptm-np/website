@@ -7,6 +7,7 @@ import { EventsWorkshops } from './pages/EventsWorkshops';
 import { ProjectDetail } from './pages/ProjectDetail';
 import { EventDetail } from './pages/EventDetail';
 import { Contact } from './pages/Contact';
+import { ContactCard } from './pages/ContactCard';
 import { ConsultingService } from './pages/ConsultingService';
 import { Portfolio } from './pages/Portfolio';
 import { Team } from './pages/Team';
@@ -73,6 +74,7 @@ export const router = createBrowserRouter([
         element: <PortfolioItemDetail expectedType="consulting" backTo="/consulting" />,
       },
       { path: 'contact', Component: Contact },
+      { path: 'contact-card/:slug', Component: ContactCard },
       { path: 'gallery', Component: Gallery },
       { path: 'gallery/:slug', Component: GalleryDetail },
       { path: 'faq', Component: Faq },
