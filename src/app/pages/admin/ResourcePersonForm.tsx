@@ -84,8 +84,8 @@ export function ResourcePersonForm() {
       photo: form.photo.trim(),
     };
 
-    if (!values.name || !values.professionalTitle || !values.shortBio || !values.photo) {
-      toast.error('Please complete all required fields and upload a profile photo.');
+    if (!values.name || !values.professionalTitle || !values.shortBio) {
+      toast.error('Please complete all required fields.');
       return;
     }
 
@@ -230,7 +230,7 @@ export function ResourcePersonForm() {
 
             <div>
               <ImageUpload
-                label="Profile Photo *"
+                label="Profile Photo"
                 folder="resource-persons"
                 value={form.photo}
                 disabled={isSaving}
