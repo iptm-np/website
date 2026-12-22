@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { useContent } from '../../contexts/ContentContext';
 import {
-  Building2,
+  CalendarDays,
   GraduationCap,
   BriefcaseBusiness,
   Users,
@@ -28,7 +28,7 @@ const SECTION_ROUTES: Record<Section, string> = {
 export function DashboardHome() {
   const { teamMembers, clients, portfolio, sectors, heroImages } = useContent();
 
-  const projectCount = portfolio.filter(
+  const eventsWorkshopsCount = portfolio.filter(
     (item) => item.type === 'project'
   ).length;
 
@@ -47,9 +47,9 @@ export function DashboardHome() {
     section: Section;
   }[] = [
     {
-      label: 'Projects',
-      value: projectCount,
-      icon: Building2,
+      label: 'Events & Workshops',
+      value: eventsWorkshopsCount,
+      icon: CalendarDays,
       section: 'portfolio',
     },
     {
