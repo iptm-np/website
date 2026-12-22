@@ -47,12 +47,6 @@ export function DashboardHome() {
     section: Section;
   }[] = [
     {
-      label: 'Events & Workshops',
-      value: eventsWorkshopsCount,
-      icon: CalendarDays,
-      section: 'portfolio',
-    },
-    {
       label: 'Trainings',
       value: trainingCount,
       icon: GraduationCap,
@@ -62,6 +56,12 @@ export function DashboardHome() {
       label: 'Consulting',
       value: consultingCount,
       icon: BriefcaseBusiness,
+      section: 'portfolio',
+    },
+    {
+      label: 'Events & Workshops',
+      value: eventsWorkshopsCount,
+      icon: CalendarDays,
       section: 'portfolio',
     },
     {
