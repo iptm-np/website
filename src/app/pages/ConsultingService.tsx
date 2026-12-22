@@ -63,7 +63,7 @@ const whyChooseUs = [
 ];
 
 export function ConsultingService() {
-  const { portfolio, clients, pageHeroImages } = useContent();
+  const { portfolio, clients, sectors: registeredSectors, pageHeroImages } = useContent();
   const [view, setView] = useState<"grid" | "table">("grid");
   const [filters, setFilters] = useState<PortfolioFiltersState>({
     type: "all",
@@ -78,8 +78,12 @@ export function ConsultingService() {
     [portfolio],
   );
   const filterValues = useMemo(
-    () => getUniqueFilterValues(consultingAssignments),
-    [consultingAssignments],
+    () =>
+      getUniqueFilterValues(
+        consultingAssignments,
+        registeredSectors.map((sector) => sector.name),
+      ),
+    [consultingAssignments, registeredSectors],
   );
 
   const updateFilters = (updates: Partial<PortfolioFiltersState>) => {

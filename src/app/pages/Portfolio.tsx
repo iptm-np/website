@@ -105,7 +105,14 @@ export function Portfolio() {
   });
 
 
-  const filterValues = useMemo(() => getUniqueFilterValues(publicPortfolio), [publicPortfolio]);
+  const filterValues = useMemo(
+    () =>
+      getUniqueFilterValues(
+        publicPortfolio,
+        sectors.map((sector) => sector.name),
+      ),
+    [publicPortfolio, sectors],
+  );
 
   const selectedClientId = useMemo(() => {
     if (!selectedClientParam) return undefined;

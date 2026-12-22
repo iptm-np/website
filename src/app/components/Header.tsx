@@ -18,7 +18,7 @@ export function Header() {
     location.pathname.startsWith('/team') ||
     location.pathname.startsWith('/about/resource-persons');
   const isActive = (path: string) =>
-    path === '/training/upcoming'
+    path === '/training/all'
       ? location.pathname.startsWith('/training')
       : path === '/about'
         ? isAboutActive
@@ -35,13 +35,14 @@ export function Header() {
     { path: '/company-profile', label: 'Company Profile' },
     { path: '/portfolio', label: 'Portfolio' },
     { path: '/consulting', label: 'Consulting' },
-    { path: '/training/upcoming', label: 'Training' },
+    { path: '/training/all', label: 'Training' },
     { path: '/events-workshops', label: 'Events & Workshops' },
     { path: '/gallery', label: 'Gallery' },
     { path: '/contact', label: 'Contact Us' },
   ];
 
   const trainingLinks = [
+    { path: '/training/all', label: 'All Training' },
     { path: '/training/upcoming', label: 'Upcoming Training' },
     { path: '/training/ongoing', label: 'Ongoing Training' },
     { path: '/training/completed', label: 'Completed Training' },
@@ -55,7 +56,7 @@ export function Header() {
 
   const isTrainingPageActive = (path: string) =>
     location.pathname === path ||
-    (path === '/training/upcoming' && location.pathname === '/training');
+    (path === '/training/all' && location.pathname === '/training');
 
   const socialLinks = [
     { label: 'Instagram', href: contactInfo?.instagram, icon: SiInstagram },
@@ -145,7 +146,7 @@ export function Header() {
                 </div>
               )}
             </div>
-          ) : link.path === '/training/upcoming' ? (
+          ) : link.path === '/training/all' ? (
             <div
               key={link.path}
               className="relative"
@@ -321,7 +322,7 @@ export function Header() {
                   </div>
                 )}
               </div>
-            ) : link.path === '/training/upcoming' ? (
+            ) : link.path === '/training/all' ? (
               <div key={link.path}>
                 <button
                   type="button"

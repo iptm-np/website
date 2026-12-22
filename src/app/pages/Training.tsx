@@ -29,10 +29,11 @@ import {
 
 interface TrainingProps {
   pageVariant?: "training" | "events-workshops";
-  trainingPage?: "upcoming" | "ongoing" | "completed" | "international";
+  trainingPage?: "all" | "upcoming" | "ongoing" | "completed" | "international";
 }
 
 const trainingPages = [
+  { path: "/training/all", label: "All Training", page: "all" },
   { path: "/training/upcoming", label: "Upcoming Training", page: "upcoming" },
   { path: "/training/ongoing", label: "Ongoing Training", page: "ongoing" },
   { path: "/training/completed", label: "Completed Training", page: "completed" },
@@ -53,14 +54,14 @@ const trainingStatusStyles: Record<PortfolioStatus, string> = {
 
 export function Training({
   pageVariant = "training",
-  trainingPage = "upcoming",
+  trainingPage = "all",
 }: TrainingProps) {
   const isEventsWorkshopsPage = pageVariant === "events-workshops";
   const eventDetailsPath = isEventsWorkshopsPage
     ? "/events-workshops"
     : "/training";
   const [now, setNow] = useState(() => new Date());
-  const { events, portfolio, clients, pageHeroImages } = useContent();
+  const { events, portfolio, clients, sectors, pageHeroImages } = useContent();
   const [view, setView] = useState<"grid" | "table">("grid");
   const [filters, setFilters] = useState<PortfolioFiltersState>({
     type: "all",
@@ -154,6 +155,9 @@ export function Training({
   const pageItems = isEventsWorkshopsPage
     ? trainingItems
     : trainingItems.filter((item) => {
+        if (trainingPage === "all") {
+          return true;
+        }
         if (trainingPage === "international") {
           return item.isInternationalTraining;
         }
@@ -162,7 +166,10 @@ export function Training({
 
   const filterValues = {
     sectors: [
-      ...new Set(trainingItems.map((t) => t.sector).filter(Boolean)),
+      ...new Set([
+        ...sectors.map((sector) => sector.name),
+        ...trainingItems.map((item) => item.sector).filter(Boolean),
+      ]),
     ] as string[],
     fiscalYears: [
       ...new Set(trainingItems.map((t) => t.fiscalYear).filter(Boolean)),
@@ -229,9 +236,11 @@ export function Training({
             <p className="text-xl text-brand-50 max-w-3xl">
               {isEventsWorkshopsPage
                 ? "Discover events, workshops, seminars, and learning programs organized by IPTM Nepal."
-                : trainingPage === "international"
-                  ? "Explore IPTM Nepal's international training programs."
-                  : `Explore ${trainingStatusLabels[trainingPage]} programs and professional development opportunities organized by IPTM Nepal.`}
+                : trainingPage === "all"
+                  ? "Browse all training programs organized by IPTM Nepal."
+                  : trainingPage === "international"
+                    ? "Explore IPTM Nepal's international training programs."
+                    : `Explore ${trainingStatusLabels[trainingPage]} programs and professional development opportunities organized by IPTM Nepal.`}
             </p>
             <div className="mt-8">
               <p className="text-3xl font-bold">{pageItems.length}+</p>
@@ -258,9 +267,11 @@ export function Training({
             <p className="text-gray-600 max-w-2xl mx-auto">
               {isEventsWorkshopsPage
                 ? "Explore the events, workshops, seminars, and learning programs organized by IPTM Nepal."
-                : trainingPage === "international"
-                  ? "International programs, regardless of their current schedule."
-                  : `Training programs currently ${trainingPage}.`}
+                : trainingPage === "all"
+                  ? "All training programs, regardless of their current schedule."
+                  : trainingPage === "international"
+                    ? "International programs, regardless of their current schedule."
+                    : `Training programs currently ${trainingPage}.`}
             </p>
           </div>
 
@@ -334,7 +345,9 @@ export function Training({
                   <p className="text-gray-500">
                     {isEventsWorkshopsPage
                       ? "No events or workshops match the selected filters."
-                      : `No ${trainingPage} training programs match the selected filters.`}
+                      : trainingPage === "all"
+                        ? "No training programs match the selected filters."
+                        : `No ${trainingPage} training programs match the selected filters.`}
                   </p>
                   <Button
                     variant="outline"
@@ -348,7 +361,9 @@ export function Training({
                 <p className="text-gray-500">
                   {isEventsWorkshopsPage
                     ? "No events or workshops are available at the moment. Check back soon!"
-                    : `No ${trainingPage} training programs are available at the moment. Check back soon!`}
+                    : trainingPage === "all"
+                      ? "No training programs are available at the moment. Check back soon!"
+                      : `No ${trainingPage} training programs are available at the moment. Check back soon!`}
                 </p>
               )}
             </div>

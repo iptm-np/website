@@ -256,10 +256,17 @@ export function getRelatedItems(
 /**
  * Get unique values for filter dropdowns
  */
-export function getUniqueFilterValues(items: PortfolioItem[]) {
+export function getUniqueFilterValues(
+  items: PortfolioItem[],
+  registeredSectors: string[] = [],
+) {
   const sectors = new Set<string>();
   const clients = new Set<string>();
   const fiscalYears = new Set<string>();
+
+  registeredSectors.forEach((sector) => {
+    if (sector?.trim()) sectors.add(sector.trim());
+  });
 
   items.forEach((item) => {
     if (item.sector) sectors.add(item.sector);
