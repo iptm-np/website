@@ -165,8 +165,6 @@ export function PortfolioForm() {
   // Client modal state for adding a new client directly from portfolio form
   const [clientModalOpen, setClientModalOpen] = useState(false);
   const [newClientName, setNewClientName] = useState("");
-  const [newClientLogo, setNewClientLogo] = useState("");
-  const [newClientWebsite, setNewClientWebsite] = useState("");
   const [customFiscalYears, setCustomFiscalYears] = useState<string[]>([]);
   const [newSectorName, setNewSectorName] = useState("");
   const [sectorModalOpen, setSectorModalOpen] = useState(false);
@@ -211,14 +209,12 @@ export function PortfolioForm() {
     try {
       const newId = await addClient({
         name,
-        logoUrl: newClientLogo.trim(),
-        website: newClientWebsite.trim(),
+        logoUrl: "",
+        website: "",
       });
       updateForm("clientId", newId);
       setClientModalOpen(false);
       setNewClientName("");
-      setNewClientLogo("");
-      setNewClientWebsite("");
       toast.success(`Client "${name}" added successfully.`);
     } catch (err: any) {
       toast.error(err?.message || "Failed to add client");
@@ -823,26 +819,6 @@ export function PortfolioForm() {
                             <Input
                               value={newClientName}
                               onChange={(e) => setNewClientName(e.target.value)}
-                            />
-                          </div>
-
-                          <div>
-                            <Label>Logo URL</Label>
-                            <Input
-                              value={newClientLogo}
-                              onChange={(e) => setNewClientLogo(e.target.value)}
-                              placeholder="https://..."
-                            />
-                          </div>
-
-                          <div>
-                            <Label>Website</Label>
-                            <Input
-                              value={newClientWebsite}
-                              onChange={(e) =>
-                                setNewClientWebsite(e.target.value)
-                              }
-                              placeholder="https://..."
                             />
                           </div>
                         </div>

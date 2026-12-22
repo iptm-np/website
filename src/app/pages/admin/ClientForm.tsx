@@ -19,7 +19,6 @@ export function ClientForm() {
   const [name, setName] = useState('');
   const [currentSlug, setCurrentSlug] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
-  const [website, setWebsite] = useState('');
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
@@ -28,7 +27,6 @@ export function ClientForm() {
       setName('');
       setCurrentSlug('');
       setLogoUrl('');
-      setWebsite('');
       return;
     }
 
@@ -41,7 +39,6 @@ export function ClientForm() {
       setName(existing.name || '');
       setCurrentSlug(existing.slug || slugify(existing.name || ''));
       setLogoUrl(existing.logoUrl || '');
-      setWebsite(existing.website || '');
       setNotFound(false);
     } else if (clients.length > 0) {
       setNotFound(true);
@@ -84,7 +81,7 @@ export function ClientForm() {
           name: trimmedName,
           slug: trimmedSlug,
           logoUrl: logoUrl.trim(),
-          website: website.trim(),
+          website: clients.find((client) => client.id === editingId)?.website || '',
         });
         toast.success('Client updated');
       } else {
@@ -92,7 +89,7 @@ export function ClientForm() {
           name: trimmedName,
           slug: trimmedSlug,
           logoUrl: logoUrl.trim(),
-          website: website.trim(),
+          website: '',
         });
         toast.success('Client added');
       }
@@ -200,14 +197,6 @@ export function ClientForm() {
                 </p>
               </div>
 
-              <div>
-                <Label>Website</Label>
-                <Input
-                  value={website}
-                  onChange={(e) => setWebsite(e.target.value)}
-                  placeholder="https://..."
-                />
-              </div>
             </div>
 
             <div className="space-y-4 border-t pt-6">
