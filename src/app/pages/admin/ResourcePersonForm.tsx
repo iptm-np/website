@@ -17,6 +17,8 @@ type ResourcePersonFields = {
   photo: string;
 };
 
+const SHORT_BIO_MAX_LENGTH = 800;
+
 const EMPTY_FIELDS: ResourcePersonFields = {
   name: '',
   professionalTitle: '',
@@ -76,6 +78,11 @@ export function ResourcePersonForm() {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submitLock.current || isSaving || isUploading) return;
+
+    if (form.shortBio.length > SHORT_BIO_MAX_LENGTH) {
+      toast.error(`Short biography cannot exceed ${SHORT_BIO_MAX_LENGTH} characters.`);
+      return;
+    }
 
     const values = {
       name: form.name.trim(),
@@ -213,19 +220,34 @@ export function ResourcePersonForm() {
             </div>
 
             <div>
-              <Label htmlFor="resource-person-bio">Short Bio *</Label>
+              <Label htmlFor="resource-person-bio">Short Biography *</Label>
               <Textarea
                 id="resource-person-bio"
                 value={form.shortBio}
-                onChange={(event) =>
-                  setForm((current) => ({ ...current, shortBio: event.target.value }))
-                }
+                onChange={(event) => {
+                  const shortBio = event.target.value.slice(0, SHORT_BIO_MAX_LENGTH);
+                  setForm((current) => ({ ...current, shortBio }));
+                }}
                 required
-                maxLength={2000}
+                maxLength={SHORT_BIO_MAX_LENGTH}
                 rows={5}
                 placeholder="Write a concise professional biography"
                 disabled={isSaving}
+                aria-describedby="resource-person-bio-counter"
               />
+              <p
+                id="resource-person-bio-counter"
+                aria-live="polite"
+                className={`mt-2 text-right text-sm ${
+                  form.shortBio.length === SHORT_BIO_MAX_LENGTH
+                    ? 'font-medium text-red-600'
+                    : 'text-gray-500'
+                }`}
+              >
+                {form.shortBio.length === SHORT_BIO_MAX_LENGTH
+                  ? `${SHORT_BIO_MAX_LENGTH}/${SHORT_BIO_MAX_LENGTH} characters - limit reached`
+                  : `${form.shortBio.length}/${SHORT_BIO_MAX_LENGTH} characters`}
+              </p>
             </div>
 
             <div>

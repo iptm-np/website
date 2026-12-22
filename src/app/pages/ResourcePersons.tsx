@@ -34,11 +34,11 @@ export function ResourcePersons() {
               No resource persons are available at this time.
             </p>
           ) : (
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 items-start gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {resourcePersons.map((person) => (
                 <Card
                   key={person.id}
-                  className="h-full overflow-hidden border-gray-200 shadow-sm transition-shadow hover:shadow-md"
+                  className="overflow-hidden border-gray-200 shadow-sm transition-shadow hover:shadow-md"
                 >
                   {person.photo ? (
                     <img
@@ -51,16 +51,18 @@ export function ResourcePersons() {
                       <UserRound className="h-20 w-20" aria-hidden="true" />
                     </div>
                   )}
-                  <CardContent className="min-h-48 p-6">
+                  <CardContent className="p-6">
                     <h2 className="mb-1 text-xl font-semibold text-gray-900">
                       {person.name}
                     </h2>
                     <p className="mb-4 text-sm font-medium text-brand-600">
                       {person.professionalTitle}
                     </p>
-                    <p className="line-clamp-5 whitespace-pre-line text-sm leading-relaxed text-gray-600">
-                      {person.shortBio}
-                    </p>
+                    {person.shortBio?.trim() && (
+                      <p className="whitespace-pre-line text-sm leading-relaxed text-gray-600">
+                        {person.shortBio}
+                      </p>
+                    )}
                   </CardContent>
                 </Card>
               ))}

@@ -12,42 +12,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from '../../components/ui/dialog';
-import { Input } from '../../components/ui/input';
-
 export function ResourcePersonsSection() {
   const {
     resourcePersons,
     resourcePersonsLoading,
     resourcePersonsError,
-    updateResourcePersonOrder,
     deleteResourcePerson,
   } = useContent();
   const navigate = useNavigate();
-  const [orderDrafts, setOrderDrafts] = useState<Record<string, string>>({});
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
-  const [savingOrderId, setSavingOrderId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
-
-  const handleSaveOrder = async (id: string, currentOrder: number) => {
-    const draft = orderDrafts[id];
-    const displayOrder = Number(draft);
-    if (!draft?.trim() || !Number.isInteger(displayOrder) || displayOrder < 0) {
-      toast.error('Display order must be a non-negative whole number.');
-      return;
-    }
-    if (displayOrder === currentOrder) return;
-
-    try {
-      setSavingOrderId(id);
-      await updateResourcePersonOrder(id, displayOrder);
-      toast.success('Display order updated.');
-    } catch (error) {
-      console.error('Error updating resource person order:', error);
-      toast.error('Could not update display order.');
-    } finally {
-      setSavingOrderId(null);
-    }
-  };
 
   const handleDelete = async () => {
     if (!deleteTargetId) return;
@@ -101,7 +75,6 @@ export function ResourcePersonsSection() {
                     <th scope="col" className="px-3 py-3">Profile Photo</th>
                     <th scope="col" className="px-3 py-3">Full Name</th>
                     <th scope="col" className="px-3 py-3">Professional Title</th>
-                    <th scope="col" className="px-3 py-3">Display Order</th>
                     <th scope="col" className="px-3 py-3">Actions</th>
                   </tr>
                 </thead>
@@ -126,36 +99,6 @@ export function ResourcePersonsSection() {
                       </td>
                       <td className="px-3 py-3 text-gray-600">
                         {person.professionalTitle}
-                      </td>
-                      <td className="px-3 py-3">
-                        <div className="flex items-center gap-2">
-                          <Input
-                            type="number"
-                            min="0"
-                            step="1"
-                            aria-label={`Display order for ${person.name}`}
-                            value={orderDrafts[person.id] ?? String(person.displayOrder)}
-                            onChange={(event) =>
-                              setOrderDrafts((drafts) => ({
-                                ...drafts,
-                                [person.id]: event.target.value,
-                              }))
-                            }
-                            className="w-24"
-                          />
-                          {orderDrafts[person.id] !== undefined &&
-                            Number(orderDrafts[person.id]) !== person.displayOrder && (
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                disabled={savingOrderId === person.id}
-                                onClick={() => handleSaveOrder(person.id, person.displayOrder)}
-                              >
-                                {savingOrderId === person.id ? 'Saving...' : 'Save'}
-                              </Button>
-                            )}
-                        </div>
                       </td>
                       <td className="px-3 py-3">
                         <div className="flex gap-1">
