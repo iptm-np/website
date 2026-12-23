@@ -37,7 +37,7 @@ export function PrivacyPolicySection() {
         createdAt: privacyPolicy?.createdAt ?? now,
         updatedAt: now,
         ...(publish
-          ? { publishedAt: privacyPolicy?.publishedAt ?? now }
+          ? { publishedAt: now }
           : privacyPolicy?.publishedAt
           ? { publishedAt: privacyPolicy.publishedAt }
           : {}),

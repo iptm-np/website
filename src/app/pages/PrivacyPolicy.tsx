@@ -20,7 +20,9 @@ function formatDate(value?: string) {
 export function PrivacyPolicy() {
   const { privacyPolicy } = useContent();
   const isPublished = Boolean(privacyPolicy?.isPublished && privacyPolicy.content?.trim());
-  const lastUpdated = formatDate(privacyPolicy?.publishedAt || privacyPolicy?.updatedAt);
+  const lastUpdated = formatDate(
+    privacyPolicy?.updatedAt || privacyPolicy?.publishedAt || privacyPolicy?.createdAt
+  );
 
   return (
     <>
