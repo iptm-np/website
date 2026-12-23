@@ -19,6 +19,7 @@ import { PageHeroBackground } from "../components/PageHeroBackground";
 import { SanitizedHtml } from "../components/ui/sanitized-html";
 import { useContent } from "../contexts/ContentContext";
 import { PortfolioFiltersState } from "../../types/portfolio.types";
+import { formatBSDate } from "../../utils/nepaliDate";
 import {
   filterPortfolioItems,
   getUniqueFilterValues,
@@ -287,6 +288,18 @@ export function ConsultingService() {
                                 </span>
                               </p>
                             )}
+                            {(assignment.startDate || assignment.endDate) && (
+                              <p className="flex items-start gap-2">
+                                <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                                <span>
+                                  {[assignment.startDate, assignment.endDate]
+                                    .filter((date): date is string => Boolean(date))
+                                    .map((date) => formatBSDate(date))
+                                    .join(" - ") ||
+                                    ""}
+                                </span>
+                              </p>
+                            )}
                           </>
                         }
                       >
@@ -319,6 +332,9 @@ export function ConsultingService() {
                         Fiscal Year
                       </th>
                       <th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wider">
+                        Timeline
+                      </th>
+                      <th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wider">
                         Details
                       </th>
                     </tr>
@@ -347,6 +363,12 @@ export function ConsultingService() {
                         </td>
                         <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-700">
                           {assignment.fiscalYear || "-"}
+                        </td>
+                        <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-700">
+                          {[assignment.startDate, assignment.endDate]
+                            .filter((date): date is string => Boolean(date))
+                            .map((date) => formatBSDate(date))
+                            .join(" - ") || "-"}
                         </td>
                         <td className="px-5 py-4">
                           <Link
