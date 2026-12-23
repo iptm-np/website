@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  ArrowRight,
 } from "lucide-react";
 import { useState } from "react";
 import { PortfolioItemDetail } from "./PortfolioItemDetail";
@@ -321,39 +320,20 @@ export function ProjectDetail() {
                     to={`/projects/${relatedProject.slug}`}
                     imageUrl={relatedProject.imageUrl}
                     title={relatedProject.title}
-                    badges={
-                      <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-medium capitalize text-brand-600">
-                        {relatedProject.projectType}
-                      </span>
+                    description={relatedProject.description}
+                    location={relatedProject.location}
+                    sector={relatedProject.category}
+                    startDate={
+                      relatedProject.completionDate
+                        ? relatedProject.completionDate
+                        : relatedProject.startDate
                     }
-                    description={
-                      <SanitizedHtml
-                        html={relatedProject.description}
-                        className="line-clamp-2 [&_p]:mb-1 [&_strong]:font-semibold [&_em]:italic [&_a]:text-brand-600 [&_a]:underline [&_table]:text-xs [&_th]:text-xs [&_td]:text-xs [&_th]:border-gray-200 [&_td]:border-gray-200 [&_th]:px-1 [&_td]:px-1 [&_th]:py-0.5 [&_td]:py-0.5 [&_th]:bg-gray-50 [&_table]:border-collapse"
-                      />
+                    endDate={
+                      relatedProject.completionDate
+                        ? undefined
+                        : relatedProject.endDate
                     }
-                    metadata={
-                      <>
-                        {relatedProject.location && (
-                          <p className="flex items-start gap-2">
-                            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-                            <span>{relatedProject.location}</span>
-                          </p>
-                        )}
-                        {relatedProject.completionDate && (
-                          <p className="flex items-start gap-2">
-                            <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-                            <span>{formatBSDate(relatedProject.completionDate)}</span>
-                          </p>
-                        )}
-                      </>
-                    }
-                  >
-                    <div className="flex items-center gap-2 text-brand-600 text-sm font-medium transition-all group-hover:gap-3">
-                        <span>View Project</span>
-                        <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                    </div>
-                  </PortfolioCard>
+                  />
               ))}
             </div>
           </div>

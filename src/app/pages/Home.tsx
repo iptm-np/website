@@ -16,39 +16,21 @@ import {
   Lightbulb,
   ChevronLeft,
   ChevronRight,
-  CalendarDays,
-  MapPin,
 } from "lucide-react";
 import { useContent } from "../contexts/ContentContext";
-import { PublicPortfolioItem, PublicPortfolioType } from "../../types/portfolio.types";
+import { PublicPortfolioItem } from "../../types/portfolio.types";
 import {
   getMillisecondsUntilNepalMidnight,
   getPublicPortfolioItems,
   getTrainingStatus,
 } from "../../services/portfolio.service";
-import { SanitizedHtml } from "../components/ui/sanitized-html";
 import { PortfolioCard } from "../components/portfolio/PortfolioCard";
-import { format, isValid, parseISO } from "date-fns";
 const engineering = new URL("../../imports/og-image.webp", import.meta.url)
   .href;
 import { Helmet } from "react-helmet-async";
 import { slugify } from "../../utils/slug";
-import { formatBSDate } from "../../utils/nepaliDate";
 import { getContactPhoneNumbers } from "../utils/contactPhones";
 import { ClientLogo } from "../components/ClientLogo";
-
-const portfolioTypeLabels: Record<PublicPortfolioType, string> = {
-  project: "Events & Workshops",
-  training: "Training",
-  consulting: "Consulting",
-};
-const formatTrainingDate = (date: string) => {
-  const parsedDate = parseISO(date);
-  if (!isValid(parsedDate)) return date;
-
-  const formattedDate = formatBSDate(date);
-  return formattedDate === date ? format(parsedDate, "MMM d, yyyy") : formattedDate;
-};
 
 export function Home() {
   const { clients, portfolio, heroImages, contactInfo } = useContent();
@@ -438,62 +420,25 @@ export function Home() {
                         ? training.featuredImage
                         : training.trainingCardImage || training.featuredImage
                     }
-                    ambientBlur
                     title={training.title}
-                    badges={
-                      <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
-                        Upcoming Training
-                      </span>
+                    description={training.shortDescription}
+                    location={
+                      training.mode === "online"
+                        ? undefined
+                        : [training.venue, training.address || training.location]
+                            .filter(Boolean)
+                            .join(", ") || undefined
                     }
-                    metadata={
-                      <>
-                        <p className="flex items-start gap-2">
-                          <CalendarDays className="mt-0.5 size-4 shrink-0 text-brand-600" />
-                          <span>
-                            {training.startDate
-                              ? formatTrainingDate(training.startDate)
-                              : "Date to be announced"}
-                            {" – "}
-                            {training.endDate
-                              ? formatTrainingDate(training.endDate)
-                              : "Date to be announced"}
-                          </span>
-                        </p>
-                        <p className="flex items-start gap-2">
-                          <MapPin className="mt-0.5 size-4 shrink-0 text-brand-600" />
-                          <span>
-                            {training.mode === "online"
-                              ? `Online${training.platform ? ` · ${training.platform}` : ""}`
-                              : [training.venue, training.address || training.location]
-                                  .filter(Boolean)
-                                  .join(", ") || "Location to be announced"}
-                          </span>
-                        </p>
-                      </>
+                    platform={
+                      training.mode === "online"
+                        ? training.platform || "Online"
+                        : undefined
                     }
-                    description={
-                      <SanitizedHtml
-                        html={training.shortDescription}
-                        className="line-clamp-3 [&_p]:mb-1 [&_a]:text-brand-600 [&_a]:underline [&_strong]:font-semibold [&_em]:italic"
-                      />
-                    }
-                  >
-                    <Link to={`/training/${training.slug}`}>
-                      <Button className="w-full bg-brand-600 text-white hover:bg-brand-700">
-                        View Details
-                      </Button>
-                    </Link>
-                    {training.registerLink && (
-                      <a
-                        href={training.registerLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-3 inline-flex w-full items-center justify-center rounded-md border border-brand-600 px-4 py-2 font-semibold text-brand-600 transition-colors hover:bg-brand-50"
-                      >
-                        Register
-                      </a>
-                    )}
-                  </PortfolioCard>
+                    sector={training.sector}
+                    fiscalYear={training.fiscalYear}
+                    startDate={training.startDate}
+                    endDate={training.endDate}
+                  />
                 ))}
               </div>
 
@@ -656,35 +601,24 @@ export function Home() {
                                 ? item.featuredImage
                                 : item.trainingCardImage || item.featuredImage
                             }
-                            ambientBlur={item.type === "training"}
                             title={item.title}
-                            badges={
-                              <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-medium text-brand-600">
-                                {item.sector || portfolioTypeLabels[item.type]}
-                              </span>
+                            description={item.shortDescription}
+                            location={
+                              item.mode === "online"
+                                ? undefined
+                                : [item.venue, item.address || item.location]
+                                    .filter(Boolean)
+                                    .join(", ") || undefined
                             }
-                            description={
-                              <SanitizedHtml
-                                html={item.shortDescription}
-                                className="line-clamp-3 [&_p]:mb-1 [&_a]:text-brand-600 [&_a]:underline [&_strong]:font-semibold [&_em]:italic [&_table]:my-1 [&_table]:w-full [&_table]:border-collapse [&_table]:text-xs [&_th]:border-gray-200 [&_th]:bg-gray-50 [&_th]:px-2 [&_th]:py-1 [&_th]:text-xs [&_td]:border-gray-200 [&_td]:px-2 [&_td]:py-1 [&_td]:text-xs"
-                              />
+                            platform={
+                              item.mode === "online"
+                                ? item.platform || "Online"
+                                : undefined
                             }
-                            metadata={
-                              <>
-                                {item.location && (
-                                  <p className="flex items-start gap-2">
-                                    <MapPin className="mt-0.5 size-4 shrink-0 text-brand-600" />
-                                    <span>{item.location}</span>
-                                  </p>
-                                )}
-                                {item.startDate && (
-                                  <p className="flex items-start gap-2">
-                                    <CalendarDays className="mt-0.5 size-4 shrink-0 text-brand-600" />
-                                    <span>{formatTrainingDate(item.startDate)}</span>
-                                  </p>
-                                )}
-                              </>
-                            }
+                            sector={item.sector}
+                            fiscalYear={item.fiscalYear}
+                            startDate={item.startDate}
+                            endDate={item.endDate}
                           />
                         </div>
                       ))}

@@ -2,10 +2,8 @@ import { useMemo, useState } from "react";
 import {
   ArrowRight,
   BarChart,
-  Calendar,
   CheckCircle,
   LayoutGrid,
-  MapPin,
   Table2,
   Target,
   Users,
@@ -16,7 +14,6 @@ import { Button } from "../components/ui/button";
 import { PortfolioFilters as PortfolioFiltersComponent } from "../components/portfolio/PortfolioFilters";
 import { PortfolioCard } from "../components/portfolio/PortfolioCard";
 import { PageHeroBackground } from "../components/PageHeroBackground";
-import { SanitizedHtml } from "../components/ui/sanitized-html";
 import { useContent } from "../contexts/ContentContext";
 import { PortfolioFiltersState } from "../../types/portfolio.types";
 import { formatBSDate } from "../../utils/nepaliDate";
@@ -240,10 +237,6 @@ export function ConsultingService() {
             ) : view === "grid" ? (
               <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
                 {filteredAssignments.map((assignment) => {
-                  const clientName = clients.find(
-                    (client) => client.id === assignment.clientId,
-                  )?.name;
-
                   return (
                     <PortfolioCard
                         key={assignment.id}
@@ -255,59 +248,24 @@ export function ConsultingService() {
                               assignment.featuredImage
                         }
                         title={assignment.title}
-                        badges={
-                          <>
-                            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium capitalize text-slate-700">
-                              {assignment.status || "completed"}
-                            </span>
-                            <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-medium text-brand-600">
-                              {assignment.serviceType || "Consulting"}
-                            </span>
-                          </>
+                        description={assignment.shortDescription}
+                        location={
+                          assignment.mode === "online"
+                            ? undefined
+                            : [assignment.venue, assignment.address || assignment.location]
+                                .filter(Boolean)
+                                .join(", ") || undefined
                         }
-                        description={
-                          <SanitizedHtml
-                            html={assignment.shortDescription}
-                            className="line-clamp-3 [&_p]:mb-1 [&_strong]:font-semibold [&_em]:italic [&_a]:text-brand-600 [&_a]:underline [&_table]:w-full [&_table]:border-collapse [&_table]:text-xs [&_th]:border-gray-200 [&_td]:border-gray-200 [&_th]:bg-gray-50 [&_th]:px-2 [&_td]:px-2 [&_th]:py-1 [&_td]:py-1"
-                          />
+                        platform={
+                          assignment.mode === "online"
+                            ? assignment.platform || "Online"
+                            : undefined
                         }
-                        metadata={
-                          <>
-                            {assignment.location && (
-                              <p className="flex items-start gap-2">
-                                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-                                <span>{assignment.location}</span>
-                              </p>
-                            )}
-                            {clientName && <p>Client: {clientName}</p>}
-                            {assignment.fiscalYear && (
-                              <p className="flex items-start gap-2">
-                                <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-                                <span>
-                                  Fiscal Year: {assignment.fiscalYear}
-                                </span>
-                              </p>
-                            )}
-                            {(assignment.startDate || assignment.endDate) && (
-                              <p className="flex items-start gap-2">
-                                <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-                                <span>
-                                  {[assignment.startDate, assignment.endDate]
-                                    .filter((date): date is string => Boolean(date))
-                                    .map((date) => formatBSDate(date))
-                                    .join(" - ") ||
-                                    ""}
-                                </span>
-                              </p>
-                            )}
-                          </>
-                        }
-                      >
-                        <div className="flex items-center gap-2 text-sm font-medium text-brand-600 transition-all group-hover:gap-3">
-                            <span>View Assignment</span>
-                            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                        </div>
-                      </PortfolioCard>
+                        sector={assignment.sector}
+                        fiscalYear={assignment.fiscalYear}
+                        startDate={assignment.startDate}
+                        endDate={assignment.endDate}
+                      />
                   );
                 })}
               </div>

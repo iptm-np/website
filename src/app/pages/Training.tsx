@@ -6,21 +6,16 @@ import {
   BookOpen,
   Users,
   Award,
-  CheckCircle,
-  Calendar,
   GraduationCap,
-  MapPin,
   LayoutGrid,
   Table2,
 } from "lucide-react";
 import { Link } from "react-router";
 import { useContent } from "../contexts/ContentContext";
 import { PageHeroBackground } from "../components/PageHeroBackground";
-import { SanitizedHtml } from "../components/ui/sanitized-html";
 import { PortfolioFilters as PortfolioFiltersComponent } from "../components/portfolio/PortfolioFilters";
 import { PortfolioCard } from "../components/portfolio/PortfolioCard";
 import { PortfolioFiltersState, PortfolioStatus } from "../../types/portfolio.types";
-import { formatBSDate } from "../../utils/nepaliDate";
 import {
   getMillisecondsUntilNepalMidnight,
   getTrainingStatus,
@@ -374,107 +369,19 @@ export function Training({
                   <PortfolioCard
                     to={`${eventDetailsPath}/${event.slug}`}
                     imageUrl={event.imageUrl}
-                    ambientBlur={!isEventsWorkshopsPage}
                     title={event.title}
-                    badges={
-                      <>
-                        {!isEventsWorkshopsPage && (
-                          <span
-                            className={`rounded-full px-3 py-1 text-xs font-medium ${
-                              event.status
-                                ? trainingStatusStyles[event.status]
-                                : "bg-slate-100 text-slate-600"
-                            }`}
-                          >
-                            {event.status
-                              ? trainingStatusLabels[event.status]
-                              : "Dates unavailable"}
-                          </span>
-                        )}
-                        {event.isInternationalTraining && (
-                          <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-medium text-violet-700">
-                            International
-                          </span>
-                        )}
-                        <span className="px-3 py-1 bg-brand-100 text-brand-600 text-xs rounded-full font-medium capitalize">
-                          {isEventsWorkshopsPage
-                            ? event.type
-                            : event.mode
-                              ? `${event.mode} training`
-                              : event.duration}
-                        </span>
-                        {event.platform && (
-                          <span className="px-3 py-1 bg-slate-100 text-slate-700 text-xs rounded-full font-medium">
-                            {event.platform}
-                          </span>
-                        )}
-                      </>
+                    description={event.description}
+                    location={event.mode === "online" ? undefined : event.location}
+                    platform={
+                      event.mode === "online"
+                        ? event.platform || "Online"
+                        : undefined
                     }
-                    description={
-                      <SanitizedHtml
-                        html={event.description}
-                        className="line-clamp-3 [&_p]:mb-1 [&_strong]:font-semibold [&_em]:italic [&_a]:text-brand-600 [&_a]:underline [&_table]:text-xs [&_th]:text-xs [&_td]:text-xs [&_th]:border-gray-200 [&_td]:border-gray-200 [&_th]:px-2 [&_td]:px-2 [&_th]:py-1 [&_td]:py-1 [&_th]:bg-gray-50 [&_table]:border-collapse [&_table]:w-full"
-                      />
-                    }
-                    metadata={
-                      <>
-                        {event.location && (
-                          <p className="flex items-start gap-2">
-                            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-                            <span>{event.location}</span>
-                          </p>
-                        )}
-                        {(event.startDate || event.endDate) && (
-                          <p className="flex items-start gap-2">
-                            <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-                            <span>
-                              {event.startDate
-                                ? formatBSDate(event.startDate)
-                                : "Date to be announced"}
-                              {event.endDate ? ` - ${formatBSDate(event.endDate)}` : ""}
-                            </span>
-                          </p>
-                        )}
-                        {event.topics.length > 0 && (
-                          <ul className="space-y-2">
-                            {event.topics.slice(0, 3).map((topic, index) => (
-                              <li
-                                key={index}
-                                className="flex items-start gap-2 text-sm text-gray-600"
-                              >
-                                <CheckCircle className="h-4 w-4 text-brand-500 mt-0.5 flex-shrink-0" />
-                                <span>{topic}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </>
-                    }
-                  >
-                    <Link
-                      to={`${eventDetailsPath}/${event.slug}`}
-                      className="flex items-center gap-2 text-sm font-medium text-brand-600 transition-all hover:gap-3"
-                    >
-                        <span>
-                          {isEventsWorkshopsPage ? "View Event" : "View Training"}
-                        </span>
-                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </Link>
-                    {event.registerLink && (
-                      <Button
-                        asChild
-                        className="w-full bg-brand-600 text-white hover:bg-brand-700"
-                      >
-                        <a
-                          href={event.registerLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Register
-                        </a>
-                      </Button>
-                    )}
-                  </PortfolioCard>
+                    sector={event.sector}
+                    fiscalYear={event.fiscalYear}
+                    startDate={event.startDate}
+                    endDate={event.endDate}
+                  />
                 </div>
               ))}
             </div>
