@@ -113,7 +113,7 @@ export const router = createBrowserRouter([
       { path: 'sectors/edit/:slug', Component: SectorForm },
       { path: 'faqs', Component: FaqsSection },
       { path: 'faqs/add', Component: FaqForm },
-      { path: 'faqs/edit/:slug', Component: FaqForm },
+      { path: 'faqs/edit/:id', Component: FaqForm },
       { path: 'hero-carousel', Component: HeroCarouselSection },
       { path: 'page-heroes', Component: PageHeroesSection },
       { path: 'contact-info', Component: ContactInfoSection },

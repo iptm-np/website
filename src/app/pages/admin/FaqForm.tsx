@@ -23,6 +23,7 @@ export function FaqForm() {
     if (!editingId) {
       setQuestion('');
       setAnswer('');
+      setNotFound(false);
       return;
     }
 
@@ -34,8 +35,7 @@ export function FaqForm() {
     } else if (homeFaqs.length > 0) {
       setNotFound(true);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editingId, homeFaqs.length]);
+  }, [editingId, homeFaqs]);
 
   const goBackToList = () => navigate('/admin/faqs');
 
