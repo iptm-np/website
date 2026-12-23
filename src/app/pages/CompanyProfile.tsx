@@ -4,6 +4,7 @@ import { CheckCircle, Users, Award, Lightbulb, ChevronRightCircle } from 'lucide
 import { useContent } from '../contexts/ContentContext';
 import { PageHeroBackground } from '../components/PageHeroBackground';
 import { slugify } from '../../utils/slug';
+import { ClientLogo } from '../components/ClientLogo';
 
 export function CompanyProfile() {
   const { clients, sectors, pageHeroImages } = useContent();
@@ -162,11 +163,7 @@ export function CompanyProfile() {
                 to={getClientPortfolioLink(client.id)}
                 className="flex cursor-pointer items-center justify-center p-6 bg-white rounded-lg hover:shadow-lg transition-shadow duration-200"
               >
-                <img
-                  src={client.logoUrl}
-                  alt={client.name}
-                  className="max-h-16 max-w-full object-contain"
-                />
+                <ClientLogo name={client.name} logoUrl={client.logoUrl} />
               </Link>
             ))}
           </div>

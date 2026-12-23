@@ -35,6 +35,7 @@ import { Helmet } from "react-helmet-async";
 import { slugify } from "../../utils/slug";
 import { formatBSDate } from "../../utils/nepaliDate";
 import { getContactPhoneNumbers } from "../utils/contactPhones";
+import { ClientLogo } from "../components/ClientLogo";
 
 const portfolioTypeLabels: Record<PublicPortfolioType, string> = {
   project: "Events & Workshops",
@@ -721,11 +722,7 @@ export function Home() {
                     to={getClientPortfolioLink(client.id)}
                     className="flex cursor-pointer items-center justify-center p-6 bg-white rounded-lg hover:shadow-lg transition-shadow duration-200"
                   >
-                    <img
-                      src={client.logoUrl}
-                      alt={client.name}
-                      className="max-h-16 max-w-full object-contain"
-                    />
+                    <ClientLogo name={client.name} logoUrl={client.logoUrl} />
                   </Link>
                 ))}
               </div>
