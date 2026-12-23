@@ -8,7 +8,7 @@ import {
   Users,
   Landmark,
   Factory,
-  Image as ImageIcon,
+  UserRound,
 } from 'lucide-react';
 import { Section } from './types';
 
@@ -19,6 +19,7 @@ const SECTION_ROUTES: Record<Section, string> = {
   clients: '/admin/clients',
   sectors: '/admin/sectors',
   faqs: '/admin/faqs',
+  'resource-persons': '/admin/resource-persons',
   'privacy-policy': '/admin/privacy-policy',
   'hero-carousel': '/admin/hero-carousel',
   'contact-info': '/admin/contact-info',
@@ -26,7 +27,7 @@ const SECTION_ROUTES: Record<Section, string> = {
 };
 
 export function DashboardHome() {
-  const { teamMembers, clients, portfolio, sectors, heroImages } = useContent();
+  const { teamMembers, resourcePersons, clients, portfolio, sectors } = useContent();
 
   const eventsWorkshopsCount = portfolio.filter(
     (item) => item.type === 'project'
@@ -83,10 +84,10 @@ export function DashboardHome() {
       section: 'sectors',
     },
     {
-      label: 'Hero Images',
-      value: heroImages.length,
-      icon: ImageIcon,
-      section: 'hero-carousel',
+      label: 'Resource Persons',
+      value: resourcePersons.length,
+      icon: UserRound,
+      section: 'resource-persons',
     },
   ];
 
